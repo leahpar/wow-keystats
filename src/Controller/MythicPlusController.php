@@ -22,6 +22,7 @@ class MythicPlusController extends AbstractController
     public function index(): Response
     {
         try {
+            // Lecture des données stockées uniquement (pas de mise à jour)
             $characterDataList = $this->updaterService->getStoredCharacterData();
             $dungeons = $this->configurationService->getDungeons();
             $seasonInfo = $this->configurationService->getSeasonInfo();
@@ -37,7 +38,7 @@ class MythicPlusController extends AbstractController
             ]);
         } catch (\Exception $e) {
             return $this->render('mythic_plus/error.html.twig', [
-                'error_message' => 'Impossible de charger les données: ' . $e->getMessage()
+                'error_message' => 'Impossible de charger les données stockées: ' . $e->getMessage()
             ]);
         }
     }
