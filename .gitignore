@@ -28,6 +28,6 @@ phpstan.neon
 /phpunit.xml
 ###< symfony/phpunit-bridge ###
 
-./archive
+/archive/
 .claude
 .idea
