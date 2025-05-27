@@ -149,6 +149,40 @@ class MythicPlusUpdaterService
     public function getAggregatedStats(): array
     {
         $characterDataList = $this->getStoredCharacterData();
-        return $this->dataProcessorService->aggregateData($characterDataList);
+        
+        $totalCharacters = count($characterDataList);
+        $totalScore = 0;
+        $dungeonStats = [];
+
+        foreach ($characterDataList as $characterData) {
+            $totalScore += $characterData->mythicPlusScore;
+
+            foreach ($characterData->dungeons as $dungeonRun) {
+                $dungeonId = $dungeonRun->dungeonId;
+                
+                if (!isset($dungeonStats[$dungeonId])) {
+                    $dungeonStats[$dungeonId] = [
+                        'total_level' => 0,
+                        'count' => 0,
+                        'max_level' => 0
+                    ];
+                }
+
+                if ($dungeonRun->seasonBest !== null && $dungeonRun->seasonBest > 0) {
+                    $dungeonStats[$dungeonId]['total_level'] += $dungeonRun->seasonBest;
+                    $dungeonStats[$dungeonId]['count']++;
+                    $dungeonStats[$dungeonId]['max_level'] = max(
+                        $dungeonStats[$dungeonId]['max_level'], 
+                        $dungeonRun->seasonBest
+                    );
+                }
+            }
+        }
+
+        return [
+            'total_characters' => $totalCharacters,
+            'average_score' => $totalCharacters > 0 ? round($totalScore / $totalCharacters, 2) : 0,
+            'dungeon_statistics' => $dungeonStats
+        ];
     }
 }

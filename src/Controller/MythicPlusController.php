@@ -27,7 +27,9 @@ class MythicPlusController extends AbstractController
             $dungeons = $this->configurationService->getDungeons();
             $seasonInfo = $this->configurationService->getSeasonInfo();
             $lastUpdate = $this->updaterService->getLastUpdateTime();
-            $stats = $this->updaterService->getAggregatedStats();
+            
+            // Calcul de stats simples sans appel API
+            $stats = $this->calculateSimpleStats($characterDataList);
 
             return $this->render('mythic_plus/index.html.twig', [
                 'characters' => $characterDataList,
@@ -41,5 +43,24 @@ class MythicPlusController extends AbstractController
                 'error_message' => 'Impossible de charger les données stockées: ' . $e->getMessage()
             ]);
         }
+    }
+
+    /**
+     * @param array<\App\DTO\CharacterData> $characterDataList
+     * @return array<string, mixed>
+     */
+    private function calculateSimpleStats(array $characterDataList): array
+    {
+        $totalCharacters = count($characterDataList);
+        $totalScore = 0;
+
+        foreach ($characterDataList as $characterData) {
+            $totalScore += $characterData->mythicPlusScore;
+        }
+
+        return [
+            'total_characters' => $totalCharacters,
+            'average_score' => $totalCharacters > 0 ? round($totalScore / $totalCharacters, 2) : 0,
+        ];
     }
 }
