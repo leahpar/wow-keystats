@@ -12,69 +12,69 @@
 - [X] Configurer Tailwind CSS
 
 ### 1.2 Configuration des fichiers JSON
-- [ ] Créer `var/config.json` (personnages)
-- [ ] Créer `var/dungeons.json` (donjons saison)
-- [ ] Créer `var/data.json` (données de sortie)
-- [ ] Créer des fixtures de test avec quelques personnages
+- [X] Créer `var/config.json` (personnages)
+- [X] Créer `var/dungeons.json` (donjons saison)
+- [X] Créer `var/data.json` (données de sortie)
+- [X] Créer des fixtures de test avec quelques personnages
 
 ### 1.3 Configuration API Blizzard
-- [ ] Service d'authentification OAuth Blizzard
-- [ ] Service client HTTP pour l'API
-- [ ] Configuration des credentials dans `.env`
-- [ ] Test de connexion API basique
+- [X] Service d'authentification OAuth Blizzard
+- [X] Service client HTTP pour l'API
+- [X] Configuration des credentials dans `.env`
+- [X] Test de connexion API basique
 
 ## Phase 2 : Services et logique métier
 
 ### 2.1 Entités et DTOs
-- [ ] DTO `Character` (nom, serveur, classe, cote)
-- [ ] DTO `Dungeon` (id, nom, nom court)
-- [ ] DTO `CharacterData` (personnage + runs par donjon)
-- [ ] Service de sérialisation JSON
+- [X] DTO `Character` (nom, serveur, classe, cote)
+- [X] DTO `Dungeon` (id, nom, nom court)
+- [X] DTO `CharacterData` (personnage + runs par donjon)
+- [X] Service de sérialisation JSON
 
 ### 2.2 Services de données
 
 #### 2.2.a Gestion des fichiers JSON
-- [ ] `ConfigurationService` : lecture des fichiers de config
+- [X] `ConfigurationService` : lecture des fichiers de config
 
 #### 2.2.b API Blizzard
-- [ ] `BlizzardApiService` : appels vers l'API Blizzard
+- [X] `BlizzardApiService` : appels vers l'API Blizzard
     - Authentification automatique
     - Récupération profil saison
     - Récupération profil semaine
 
 #### 2.2.c Traitement des données
-- [ ] `DataProcessorService` : traitement et agrégation des données
+- [X] `DataProcessorService` : traitement et agrégation des données
 
 ### 2.3 Logique de mise à jour
-- [ ] `MythicPlusUpdaterService` : orchestration des mises à jour
-- [ ] Détection du reset hebdomadaire
-- [ ] Gestion des données manquantes ("N/A")
-- [ ] Sauvegarde des données dans le fichier JSON de sortie
+- [X] `MythicPlusUpdaterService` : orchestration des mises à jour
+- [X] Détection du reset hebdomadaire
+- [X] Gestion des données manquantes ("N/A")
+- [X] Sauvegarde des données dans le fichier JSON de sortie
 
 ## Phase 3 : Interface web
 
 ### 3.1 Controller et routes
-- [ ] `MythicPlusController` avec route unique `/`
-- [ ] Action d'affichage du tableau
+- [X] `MythicPlusController` avec route unique `/`
+- [X] Action d'affichage du tableau
 
 ### 3.2 Templates Twig
-- [ ] Template de base avec Tailwind CSS
-- [ ] Template du tableau principal :
+- [X] Template de base avec Tailwind CSS
+- [X] Template du tableau principal :
     - Structure avec flex/grid 
     - En-têtes : Personnage, Classe, Cote, Donjons
     - Lignes : données par personnage
     - Distinction visuelle saison/semaine
-- [ ] Date & heure de dernière mise à jour
+- [X] Date & heure de dernière mise à jour
 
 ### 3.3 Styling avec Tailwind
-- [ ] Design responsive du tableau
-- [ ] Couleurs et styles pour les niveaux
-- [ ] Indicateurs pour données manquantes
+- [X] Design responsive du tableau
+- [X] Couleurs et styles pour les niveaux
+- [X] Indicateurs pour données manquantes
 
 ## Phase 4 : Commandes et automatisation
 
 ### 4.1 Commande de mise à jour
-- [ ] `app:mythic-plus:update` - commande principale
+- [X] `mythic-plus:update` - commande principale
 - [ ] Options : `--character=nom`, `--verbose`
 - [ ] Logs détaillés des opérations
 - [ ] Logs rotatifs
