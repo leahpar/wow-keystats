@@ -27,3 +27,7 @@ services:
         arguments:
             $clientId: '%env(BATTLENET_CLIENT_ID)%'
             $clientSecret: '%env(BATTLENET_CLIENT_SECRET)%'
+    
+    App\Service\ConfigurationService:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
