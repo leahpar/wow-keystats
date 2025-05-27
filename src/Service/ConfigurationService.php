@@ -105,4 +105,76 @@ class ConfigurationService
             $data['season_info']['name']
         );
     }
+
+    /**
+     * @param Dungeon[] $dungeons
+     */
+    public function saveDungeons(array $dungeons): void
+    {
+        $filePath = $this->projectDir . '/var/dungeons.json';
+        
+        // Récupérer les infos de saison existantes si elles existent
+        $seasonInfo = null;
+        if (file_exists($filePath)) {
+            try {
+                $seasonInfo = $this->getSeasonInfo();
+            } catch (\RuntimeException) {
+                // Ignorer l'erreur si pas d'infos de saison existantes
+            }
+        }
+
+        $data = [
+            'season_info' => $seasonInfo ? [
+                'id' => $seasonInfo->id,
+                'name' => $seasonInfo->name
+            ] : [
+                'id' => 0,
+                'name' => 'Saison inconnue'
+            ],
+            'dungeons' => []
+        ];
+
+        foreach ($dungeons as $dungeon) {
+            $data['dungeons'][] = [
+                'id' => $dungeon->id,
+                'name' => $dungeon->name,
+                'short_name' => $dungeon->shortName
+            ];
+        }
+
+        $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if (file_put_contents($filePath, $json) === false) {
+            throw new \RuntimeException('Impossible d\'écrire le fichier des donjons: ' . $filePath);
+        }
+    }
+
+    public function addCharacter(Character $character): void
+    {
+        $filePath = $this->projectDir . '/var/config.json';
+        
+        // Lire la configuration existante
+        $data = ['characters' => []];
+        if (file_exists($filePath)) {
+            $content = file_get_contents($filePath);
+            if ($content !== false) {
+                $existingData = json_decode($content, true);
+                if (is_array($existingData) && isset($existingData['characters'])) {
+                    $data = $existingData;
+                }
+            }
+        }
+
+        // Ajouter le nouveau personnage
+        $data['characters'][] = [
+            'name' => $character->name,
+            'realm' => $character->realm,
+            'region' => $character->region,
+            'class' => $character->class
+        ];
+
+        $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if (file_put_contents($filePath, $json) === false) {
+            throw new \RuntimeException('Impossible d\'écrire le fichier de configuration: ' . $filePath);
+        }
+    }
 }

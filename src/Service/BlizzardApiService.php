@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\DTO\Character;
+use App\DTO\Dungeon;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
@@ -90,21 +91,11 @@ class BlizzardApiService
      */
     public function getCharacterProfile(Character $character): ?array
     {
-        $url = sprintf(
-            '%s/profile/wow/character/%s/%s',
-            $this->authService->getApiBaseUrl(),
-            $character->getRealmSlug(),
-            strtolower($character->name)
+        return $this->getCharacterProfileByName(
+            $character->name,
+            $character->realm,
+            $character->region
         );
-
-        try {
-            return $this->makeRequest($url, [
-                'namespace' => 'profile-eu',
-                'locale' => 'fr_FR',
-            ]);
-        } catch (\Exception $e) {
-            return null;
-        }
     }
 
     /**
@@ -121,6 +112,75 @@ class BlizzardApiService
         } catch (\Exception $e) {
             return null;
         }
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public function getCharacterProfileByName(string $name, string $realm, string $region = 'eu'): ?array
+    {
+        $url = sprintf(
+            '%s/profile/wow/character/%s/%s',
+            $this->authService->getApiBaseUrl(),
+            strtolower(str_replace(' ', '-', $realm)),
+            strtolower($name)
+        );
+
+        try {
+            return $this->makeRequest($url, [
+                'namespace' => "profile-{$region}",
+                'locale' => 'fr_FR',
+            ]);
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+
+    /**
+     * @return Dungeon[]
+     */
+    public function getSeasonDungeons(int $seasonId): array
+    {
+        $seasonData = $this->getMythicKeystoneSeason($seasonId);
+        
+        if (!isset($seasonData['dungeons'])) {
+            return [];
+        }
+
+        $dungeons = [];
+        foreach ($seasonData['dungeons'] as $dungeonRef) {
+            $dungeonId = $dungeonRef['id'];
+            $dungeonData = $this->getMythicKeystoneDungeon($dungeonId);
+            
+            if (isset($dungeonData['name'])) {
+                $dungeons[] = new Dungeon(
+                    $dungeonId,
+                    $dungeonData['name'],
+                    $this->generateShortName($dungeonData['name'])
+                );
+            }
+        }
+
+        return $dungeons;
+    }
+
+    private function generateShortName(string $fullName): string
+    {
+        // Génère un nom court basé sur les initiales ou des règles spécifiques
+        $words = explode(' ', $fullName);
+        
+        if (count($words) === 1) {
+            return substr($fullName, 0, 4);
+        }
+        
+        $shortName = '';
+        foreach ($words as $word) {
+            if (strlen($word) > 2) { // Ignorer les mots courts comme "de", "la", etc.
+                $shortName .= strtoupper(substr($word, 0, 1));
+            }
+        }
+        
+        return $shortName ?: substr($fullName, 0, 4);
     }
 
     /**
