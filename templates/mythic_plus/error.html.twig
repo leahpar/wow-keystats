@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ parent() }} - Erreur{% endblock %}
+
+{% block body %}
+    <div class="bg-red-900 border border-red-700 rounded-lg p-8 text-center">
+        <div class="text-6xl mb-4">⚠️</div>
+        <h2 class="text-2xl font-bold mb-4 text-red-400">Erreur de chargement</h2>
+        <p class="text-red-200 mb-6">
+            {{ error_message }}
+        </p>
+        <div class="space-y-2 text-sm text-red-300">
+            <p>Vérifiez que :</p>
+            <ul class="list-disc list-inside space-y-1 max-w-md mx-auto text-left">
+                <li>Les fichiers de configuration existent</li>
+                <li>L'API Blizzard est accessible</li>
+                <li>Les données ont été mises à jour au moins une fois</li>
+            </ul>
+        </div>
+        <div class="mt-6">
+            <a href="{{ path('mythic_plus_index') }}" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition-colors">
+                Réessayer
+            </a>
+        </div>
+    </div>
+{% endblock %}

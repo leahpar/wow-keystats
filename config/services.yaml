@@ -31,3 +31,7 @@ services:
     App\Service\ConfigurationService:
         arguments:
             $projectDir: '%kernel.project_dir%'
+    
+    App\Service\MythicPlusUpdaterService:
+        arguments:
+            $projectDir: '%kernel.project_dir%'

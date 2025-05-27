@@ -1,17 +1,38 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}KeyStats - Mythique+ WoW{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🗝️</text></svg>">
         {% block stylesheets %}
+            <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
         {% endblock %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body>
-        {% block body %}{% endblock %}
+    <body class="bg-gray-900 text-white min-h-screen">
+        <header class="bg-gray-800 shadow-lg border-b border-gray-700">
+            <div class="container mx-auto px-4 py-6">
+                <h1 class="text-3xl font-bold text-center text-blue-400">
+                    🗝️ KeyStats - Mythique+ WoW
+                </h1>
+                <p class="text-center text-gray-300 mt-2">
+                    Suivi des donjons Mythique+ entre potes
+                </p>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-4 py-8">
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="bg-gray-800 border-t border-gray-700 mt-12">
+            <div class="container mx-auto px-4 py-4 text-center text-gray-400 text-sm">
+                <p>Application développée pour le suivi des donjons Mythique+ • World of Warcraft</p>
+            </div>
+        </footer>
     </body>
 </html>
