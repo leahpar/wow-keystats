@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service;
+
+use App\DTO\CharacterData;
+
+class MythicPlusUpdaterService
+{
+    public function __construct(
+        private ConfigurationService $configurationService,
+        private DataProcessorService $dataProcessorService,
+        private string $projectDir
+    ) {
+    }
+
+    /**
+     * @return array<CharacterData>
+     */
+    public function updateAllCharacters(): array
+    {
+        $characters = $this->configurationService->getCharacters();
+        $dungeons = $this->configurationService->getDungeons();
+        $seasonInfo = $this->configurationService->getSeasonInfo();
+
+        $characterDataList = $this->dataProcessorService->fetchCharacterData(
+            $characters,
+            $dungeons,
+            $seasonInfo['current_season_id']
+        );
+
+        $this->saveCharacterData($characterDataList);
+
+        return $characterDataList;
+    }
+
+    /**
+     * @param array<CharacterData> $characterDataList
+     */
+    private function saveCharacterData(array $characterDataList): void
+    {
+        $dataFile = $this->projectDir . '/var/character_data.json';
+        
+        $data = [
+            'last_update' => date('c'),
+            'characters' => array_map(function (CharacterData $characterData) {
+                return [
+                    'name' => $characterData->name,
+                    'mythic_plus_score' => $characterData->mythicPlusScore,
+                    'dungeons' => array_map(function ($dungeonRun) {
+                        return [
+                            'dungeon_id' => $dungeonRun->dungeonId,
+                            'season_best' => $dungeonRun->seasonBest,
+                            'weekly_best' => $dungeonRun->weeklyBest
+                        ];
+                    }, $characterData->dungeons)
+                ];
+            }, $characterDataList)
+        ];
+
+        if (!is_dir(dirname($dataFile))) {
+            mkdir(dirname($dataFile), 0755, true);
+        }
+
+        file_put_contents($dataFile, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    }
+
+    /**
+     * @return array<CharacterData>
+     */
+    public function getStoredCharacterData(): array
+    {
+        $dataFile = $this->projectDir . '/var/character_data.json';
+        
+        if (!file_exists($dataFile)) {
+            return [];
+        }
+
+        $content = file_get_contents($dataFile);
+        if ($content === false) {
+            return [];
+        }
+
+        $data = json_decode($content, true);
+        if (!is_array($data) || !isset($data['characters'])) {
+            return [];
+        }
+
+        $characterDataList = [];
+        foreach ($data['characters'] as $characterInfo) {
+            if (!is_array($characterInfo)) {
+                continue;
+            }
+            
+            $dungeonRuns = [];
+            foreach ($characterInfo['dungeons'] ?? [] as $dungeonInfo) {
+                if (!is_array($dungeonInfo)) {
+                    continue;
+                }
+                
+                $dungeonRuns[] = new \App\DTO\DungeonRun(
+                    dungeonId: $dungeonInfo['dungeon_id'] ?? 0,
+                    seasonBest: $dungeonInfo['season_best'],
+                    weeklyBest: $dungeonInfo['weekly_best']
+                );
+            }
+
+            $characterDataList[] = new CharacterData(
+                name: $characterInfo['name'] ?? '',
+                mythicPlusScore: $characterInfo['mythic_plus_score'] ?? 0,
+                dungeons: $dungeonRuns
+            );
+        }
+
+        return $characterDataList;
+    }
+
+    public function getLastUpdateTime(): ?\DateTimeInterface
+    {
+        $dataFile = $this->projectDir . '/var/character_data.json';
+        
+        if (!file_exists($dataFile)) {
+            return null;
+        }
+
+        $content = file_get_contents($dataFile);
+        if ($content === false) {
+            return null;
+        }
+
+        $data = json_decode($content, true);
+        if (!is_array($data) || !isset($data['last_update'])) {
+            return null;
+        }
+
+        try {
+            return new \DateTimeImmutable($data['last_update']);
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getAggregatedStats(): array
+    {
+        $characterDataList = $this->getStoredCharacterData();
+        return $this->dataProcessorService->aggregateData($characterDataList);
+    }
+}
