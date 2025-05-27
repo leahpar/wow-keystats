@@ -22,16 +22,3 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
-    
-    App\Service\BlizzardAuthService:
-        arguments:
-            $clientId: '%env(BATTLENET_CLIENT_ID)%'
-            $clientSecret: '%env(BATTLENET_CLIENT_SECRET)%'
-    
-    App\Service\ConfigurationService:
-        arguments:
-            $projectDir: '%kernel.project_dir%'
-    
-    App\Service\MythicPlusUpdaterService:
-        arguments:
-            $projectDir: '%kernel.project_dir%'

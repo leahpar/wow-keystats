@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
@@ -12,7 +13,9 @@ class BlizzardAuthService
 
     public function __construct(
         private readonly HttpClientInterface $httpClient,
+        #[Autowire('%env(BATTLENET_CLIENT_ID)%')]
         private readonly string $clientId,
+        #[Autowire('%env(BATTLENET_CLIENT_SECRET)%')]
         private readonly string $clientSecret,
         private readonly string $region = 'eu'
     ) {

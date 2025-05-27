@@ -5,10 +5,12 @@ namespace App\Service;
 use App\DTO\Character;
 use App\DTO\Dungeon;
 use App\DTO\SeasonInfo;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class ConfigurationService
 {
     public function __construct(
+        #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir
     ) {
     }

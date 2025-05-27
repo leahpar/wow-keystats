@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\DTO\CharacterData;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class MythicPlusUpdaterService
 {
     public function __construct(
         private ConfigurationService $configurationService,
         private DataProcessorService $dataProcessorService,
+        #[Autowire('%kernel.project_dir%')]
         private string $projectDir
     ) {
     }
