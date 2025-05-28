@@ -84,20 +84,20 @@ class ConfigurationService
 
     public function getSeasonInfo(): SeasonInfo
     {
-        $filePath = $this->projectDir . '/var/dungeons.json';
+        $filePath = $this->projectDir . '/var/config.json';
         
         if (!file_exists($filePath)) {
-            throw new \RuntimeException('Fichier de configuration des donjons introuvable: ' . $filePath);
+            throw new \RuntimeException('Fichier de configuration introuvable: ' . $filePath);
         }
 
         $content = file_get_contents($filePath);
         if ($content === false) {
-            throw new \RuntimeException('Impossible de lire le fichier des donjons: ' . $filePath);
+            throw new \RuntimeException('Impossible de lire le fichier de configuration: ' . $filePath);
         }
 
         $data = json_decode($content, true);
         if (!is_array($data) || !isset($data['season_info'])) {
-            throw new \RuntimeException('Informations de saison introuvables');
+            throw new \RuntimeException('Informations de saison introuvables dans la configuration');
         }
 
         return new SeasonInfo(
@@ -113,26 +113,7 @@ class ConfigurationService
     {
         $filePath = $this->projectDir . '/var/dungeons.json';
         
-        // Récupérer les infos de saison existantes si elles existent
-        $seasonInfo = null;
-        if (file_exists($filePath)) {
-            try {
-                $seasonInfo = $this->getSeasonInfo();
-            } catch (\RuntimeException) {
-                // Ignorer l'erreur si pas d'infos de saison existantes
-            }
-        }
-
-        $data = [
-            'season_info' => $seasonInfo ? [
-                'id' => $seasonInfo->id,
-                'name' => $seasonInfo->name
-            ] : [
-                'id' => 0,
-                'name' => 'Saison inconnue'
-            ],
-            'dungeons' => []
-        ];
+        $data = ['dungeons' => []];
 
         foreach ($dungeons as $dungeon) {
             $data['dungeons'][] = [

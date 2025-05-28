@@ -7,14 +7,16 @@ Interface en lecture seule avec mise à jour automatique des données via l'API 
 ## Fonctionnalités
 
 ### Données trackées
-**Liste des personnages :** `characters.json`
-- Nom du personnage
-- Classe
-- Cote Mythique+ globale (score total)
-- Serveur et région
+**Configuration :** `config.json`
+- Informations de la saison courante
+- Liste des personnages à suivre
 
 ```json
 {
+  "season_info": {
+    "id": 13,
+    "name": "Saison 4 - The War Within"
+  },
   "characters": [
     {
       "name": "Pseudonyme",
@@ -29,13 +31,10 @@ Interface en lecture seule avec mise à jour automatique des données via l'API 
 **Liste des donjons :** `dungeons.json`
 - ID du donjon
 - Nom du donjon en français
+- Nom court pour l'affichage
 
 ```json
 {
-  "season_info": {
-    "id": 13,
-    "name": "The War Within Season 1"
-  },
   "dungeons": [
     {
       "id": 12345,
@@ -90,8 +89,9 @@ Interface en lecture seule avec mise à jour automatique des données via l'API 
 
 ### Stockage des données
 - **Fichiers JSON séparés :**
-    - Configuration des personnages à suivre
-    - Données de suivi mises à jour automatiquement
+    - `config.json` : Configuration (saison + personnages à suivre)
+    - `dungeons.json` : Liste des donjons de la saison
+    - `data.json` : Données de suivi mises à jour automatiquement
 - Pas de base de données
 
 ### Mise à jour des données
@@ -109,7 +109,8 @@ Interface en lecture seule avec mise à jour automatique des données via l'API 
 - Pas de tri, filtre ou pagination nécessaire
 
 ## Configuration
-- Liste des personnages définie manuellement dans un fichier JSON
+- Configuration centralisée dans `config.json`
+- Informations de saison et liste des personnages
 - Configuration statique (modifications rares)
 - Format : nom, serveur, région, classe par personnage
 
