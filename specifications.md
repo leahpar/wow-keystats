@@ -108,6 +108,17 @@ Interface en lecture seule avec mise à jour automatique des données via l'API 
 - Aucune interactivité (consultation uniquement)
 - Pas de tri, filtre ou pagination nécessaire
 
+Seuils de couleurs :
+
+| Couleur | code    | Clé | Score |
+|---------|---------|-----|-------|
+| Blanc   | #fff    | 0-1 | <1000 |
+| Vert    | #1eff00 | 2-3 | <1500 |
+| Bleu    | #0070dd | 4-5 | <1800 |
+| Violet  | #a335ee | 6-7 | <2200 |
+| Orange  | #ff8000 | 8+  | 2200+ |
+
+
 ## Configuration
 - Configuration centralisée dans `config.json`
 - Informations de saison et liste des personnages
@@ -116,3 +127,4 @@ Interface en lecture seule avec mise à jour automatique des données via l'API 
 
 ## Objectif
 Comparaison simple et rapide des progressions Mythique+ entre amis, sans complexité technique inutile.
+
