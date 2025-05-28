@@ -54,24 +54,24 @@
 
 {% block body %}
     <div class="space-y-8">
-        <!-- Informations générales -->
-        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="text-center">
-                    <h3 class="text-lg font-semibold text-blue-400">Saison actuelle</h3>
-                    <p class="text-2xl font-bold">{{ season_info.name ?? 'N/A' }}</p>
-                </div>
-                <div class="text-center">
-                    <h3 class="text-lg font-semibold text-green-400">Personnages suivis</h3>
-                    <p class="text-2xl font-bold">{{ stats.total_characters ?? 0 }}</p>
-                </div>
-                <div class="text-center">
-                    <h3 class="text-lg font-semibold text-purple-400">Score moyen</h3>
-                    <p class="text-2xl font-bold">{{ stats.average_score ?? 0 }}</p>
-                </div>
-            </div>
-            
-        </div>
+
+{#        <!-- Informations générales -->#}
+{#        <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">#}
+{#            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">#}
+{#                <div class="text-center">#}
+{#                    <h3 class="text-lg font-semibold text-blue-400">Saison actuelle</h3>#}
+{#                    <p class="text-2xl font-bold">{{ season_info.name ?? 'N/A' }}</p>#}
+{#                </div>#}
+{#                <div class="text-center">#}
+{#                    <h3 class="text-lg font-semibold text-green-400">Personnages suivis</h3>#}
+{#                    <p class="text-2xl font-bold">{{ stats.total_characters ?? 0 }}</p>#}
+{#                </div>#}
+{#                <div class="text-center">#}
+{#                    <h3 class="text-lg font-semibold text-purple-400">Score moyen</h3>#}
+{#                    <p class="text-2xl font-bold">{{ stats.average_score ?? 0 }}</p>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
 
         <!-- Grille principale -->
         {% if characters is not empty %}
@@ -147,39 +147,40 @@
                 </div>
             </div>
 
-            <!-- Légende -->
-            <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
-                <h3 class="text-lg font-semibold mb-3 text-blue-400">Légende</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                    <div>
-                        <h4 class="font-medium mb-2">Niveaux de clés :</h4>
-                        <ul class="space-y-1 text-gray-300">
-                            <li><span class="text-wow-white font-bold">Blanc</span> : Niveaux 0-1</li>
-                            <li><span class="text-wow-green font-bold">Vert</span> : Niveaux 2-3</li>
-                            <li><span class="text-wow-blue font-bold">Bleu</span> : Niveaux 4-5</li>
-                            <li><span class="text-wow-purple font-bold">Violet</span> : Niveaux 6-7</li>
-                            <li><span class="text-wow-orange font-bold">Orange</span> : Niveau 8+</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="font-medium mb-2">Scores :</h4>
-                        <ul class="space-y-1 text-gray-300">
-                            <li><span class="text-wow-white font-bold">Blanc</span> : &lt;1000</li>
-                            <li><span class="text-wow-green font-bold">Vert</span> : 1000-1499</li>
-                            <li><span class="text-wow-blue font-bold">Bleu</span> : 1500-1799</li>
-                            <li><span class="text-wow-purple font-bold">Violet</span> : 1800-2199</li>
-                            <li><span class="text-wow-orange font-bold">Orange</span> : 2200+</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 class="font-medium mb-2">Format d'affichage :</h4>
-                        <ul class="space-y-1 text-gray-300">
-                            <li><strong>Ligne du haut</strong> : Meilleur de la saison</li>
-                            <li><strong>Ligne du bas</strong> : Meilleur de la semaine</li>
-                            <li><strong>-</strong> : Aucune donnée disponible</li>
-                        </ul>
-                    </div>
-                </div>
+{#            <!-- Légende -->#}
+{#            <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">#}
+{#                <h3 class="text-lg font-semibold mb-3 text-blue-400">Légende</h3>#}
+{#                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">#}
+{#                    <div>#}
+{#                        <h4 class="font-medium mb-2">Niveaux de clés :</h4>#}
+{#                        <ul class="space-y-1 text-gray-300">#}
+{#                            <li><span class="text-wow-white font-bold">Blanc</span> : Niveaux 0-1</li>#}
+{#                            <li><span class="text-wow-green font-bold">Vert</span> : Niveaux 2-3</li>#}
+{#                            <li><span class="text-wow-blue font-bold">Bleu</span> : Niveaux 4-5</li>#}
+{#                            <li><span class="text-wow-purple font-bold">Violet</span> : Niveaux 6-7</li>#}
+{#                            <li><span class="text-wow-orange font-bold">Orange</span> : Niveau 8+</li>#}
+{#                        </ul>#}
+{#                    </div>#}
+{#                    <div>#}
+{#                        <h4 class="font-medium mb-2">Scores :</h4>#}
+{#                        <ul class="space-y-1 text-gray-300">#}
+{#                            <li><span class="text-wow-white font-bold">Blanc</span> : &lt;1000</li>#}
+{#                            <li><span class="text-wow-green font-bold">Vert</span> : 1000-1499</li>#}
+{#                            <li><span class="text-wow-blue font-bold">Bleu</span> : 1500-1799</li>#}
+{#                            <li><span class="text-wow-purple font-bold">Violet</span> : 1800-2199</li>#}
+{#                            <li><span class="text-wow-orange font-bold">Orange</span> : 2200+</li>#}
+{#                        </ul>#}
+{#                    </div>#}
+{#                    <div>#}
+{#                        <h4 class="font-medium mb-2">Format d'affichage :</h4>#}
+{#                        <ul class="space-y-1 text-gray-300">#}
+{#                            <li><strong>Ligne du haut</strong> : Meilleur de la saison</li>#}
+{#                            <li><strong>Ligne du bas</strong> : Meilleur de la semaine</li>#}
+{#                            <li><strong>-</strong> : Aucune donnée disponible</li>#}
+{#                        </ul>#}
+{#                    </div>#}
+{#                </div>#}
+
             </div>
         {% else %}
             <div class="bg-gray-800 rounded-lg p-8 border border-gray-700 text-center">
@@ -187,8 +188,6 @@
                 <h2 class="text-2xl font-bold mb-2 text-gray-300">Aucune donnée disponible</h2>
                 <p class="text-gray-400">
                     Les données des personnages n'ont pas encore été récupérées.
-                    <br>
-                    Utilisez la commande <code class="bg-gray-700 px-2 py-1 rounded">php bin/console mythic-plus:update</code> pour mettre à jour les données.
                 </p>
             </div>
         {% endif %}
