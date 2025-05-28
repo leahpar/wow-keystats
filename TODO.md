@@ -83,12 +83,21 @@
 - [X] `app:mythic-plus:validate-config` - validation des fichiers config
 - [X] `app:mythic-plus:dungeons` - Récupération des donjons saison (remplissage du `var/dungeons.json`)
 - [X] `app:mythic-plus:character` - Ajoute un personnage à suivre (remplissage du `var/config.json`)
-- [ ] `app:mythic-plus:clear-data` - remise à zéro des données
 
 ## Phase 5 : Tests et finalisation
 
 - [ ] README complet avec installation
 - [ ] Documentation des commandes
+
+## Phase 6 : Pour aller plus loin
+
+### Import des membres d'une guilde
+- [X] Commande pour importer les membres d'une guilde
+  - [X] Factoriser la commande `app:mythic-plus:character` avec un service
+  - [X] Ajouter une nouvelle commande `app:mythic-plus:guild-import`
+  - [X] Récupération de la liste des membres via l'API Blizzard
+  - [X] Ajout des membres dans `var/config.json`
+  - [X] Gestion des doublons (vérification par nom + serveur)
 
 ## Étapes de validation par phase
 
@@ -116,3 +125,11 @@
 ### Validation Phase 5
 - ✅ Documentation à jour
 - ✅ Application déployée et stable
+
+### Validation Phase 6
+- ✅ Service `CharacterManagementService` créé et fonctionnel
+- ✅ Commande `app:mythic-plus:guild-import` implémentée
+- ✅ Récupération des membres d'une guilde via l'API Blizzard
+- ✅ Import automatique avec gestion des doublons
+- ✅ Filtrage par niveau minimum
+- ✅ Mode simulation (`--dry-run`) disponible

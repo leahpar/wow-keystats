@@ -181,6 +181,24 @@ class BlizzardApiService
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function getGuildRoster(string $guildName, string $realm, string $region = 'eu'): array
+    {
+        $url = sprintf(
+            '%s/data/wow/guild/%s/%s/roster',
+            $this->authService->getApiBaseUrl(),
+            strtolower(str_replace(' ', '-', $realm)),
+            strtolower(str_replace(' ', '-', $guildName))
+        );
+
+        return $this->makeRequest($url, [
+            'namespace' => "profile-{$region}",
+            'locale' => 'fr_FR',
+        ]);
+    }
+
+    /**
      * @return Dungeon[]
      */
     public function getSeasonDungeons(int $seasonId): array
