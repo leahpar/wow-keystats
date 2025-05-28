@@ -51,7 +51,7 @@ class DataProcessorService
 
             return new CharacterData(
                 name: $character->name,
-                mythicPlusScore: $seasonData['mythic_plus_scores']['all'] ?? 0,
+                mythicPlusScore: (int) ($seasonData['mythic_rating']['rating'] ?? 0),
                 dungeons: $dungeonRuns
             );
         } catch (\Exception $e) {

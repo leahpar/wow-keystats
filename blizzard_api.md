@@ -33,7 +33,7 @@ GET /profile/wow/character/{realmSlug}/{characterName}/mythic-keystone-profile/s
 **Paramètres :**
 - `realmSlug` : Nom du serveur en minuscules avec tirets (ex: `hyjal`)
 - `characterName` : Nom du personnage en minuscules
-- `seasonId` : ID de la saison courante (ex: `13`)
+- `seasonId` : ID de la saison courante (ex: `14` pour "The War Within - saison 2")
 
 **Paramètres de requête :**
 - `namespace=profile-eu`
@@ -45,31 +45,48 @@ GET /profile/wow/character/{realmSlug}/{characterName}/mythic-keystone-profile/s
 **Structure de réponse :**
 ```json
 {
+  "_links": {...},
   "season": {
-    "id": 13,
+    "id": 14,
     "key": {...}
   },
   "mythic_rating": {
-    "rating": 2847,
-    "color": {...}
+    "rating": 639.4719,
+    "color": {
+      "r": 255,
+      "g": 255,
+      "b": 255,
+      "a": 0
+    }
   },
   "best_runs": [
     {
+      "completed_timestamp": 1743858239000,
+      "duration": 1560751,
+      "keystone_level": 2,
       "dungeon": {
-        "name": "La Voûte de Pierre",
-        "id": 12345,
-        "key": {...}
-      },
-      "keystone_level": 15,
-      "mythic_rating": {
-        "rating": 142.5,
-        "color": {...}
+        "key": {...},
+        "name": "Hydromellerie de Brassecendre",
+        "id": 506
       },
       "is_completed_within_time": true,
-      "duration": 1894567,
-      "completed_timestamp": 1523646535000
+      "mythic_rating": {
+        "color": {...},
+        "rating": 162.94032
+      },
+      "map_rating": {
+        "color": {...},
+        "rating": 162.94032
+      },
+      "members": [...]
     }
-  ]
+  ],
+  "character": {
+    "key": {...},
+    "name": "Mekaree",
+    "id": 115107902,
+    "realm": {...}
+  }
 }
 ```
 
@@ -176,8 +193,8 @@ GET /data/wow/mythic-keystone/dungeon/{dungeonId}
 
 **Pour la cote Mythique+ :**
 ```json
-"current_mythic_rating": {
-  "rating": 2847  // ← Cote à récupérer
+"mythic_rating": {
+  "rating": 639.4719  // ← Score M+ total du personnage
 }
 ```
 
@@ -185,11 +202,22 @@ GET /data/wow/mythic-keystone/dungeon/{dungeonId}
 ```json
 "best_runs": [
   {
-    "dungeon": {"id": 12345},
-    "keystone_level": 15  // ← Niveau à récupérer
+    "dungeon": {
+      "id": 506,
+      "name": "Hydromellerie de Brassecendre"
+    },
+    "keystone_level": 2,  // ← Niveau de clé à récupérer
+    "mythic_rating": {
+      "rating": 162.94032  // ← Score M+ pour ce donjon
+    }
   }
 ]
 ```
+
+**Points importants :**
+- `mythic_rating.rating` au niveau racine = score M+ total du personnage
+- `best_runs[].keystone_level` = niveau de clé le plus haut complété pour ce donjon
+- `best_runs[].mythic_rating.rating` = score M+ spécifique à ce donjon
 
 ### Gestion des données manquantes
 - **Personnage sans runs** : L'API retourne une erreur 404
