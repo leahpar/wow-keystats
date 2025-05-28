@@ -225,5 +225,103 @@ GET /data/wow/mythic-keystone/dungeon/{dungeonId}
 - **Current_period vide** : Parfois `best_runs` peut être absent dans `current_period`
 
 
+### 6. Roster d'une guilde
+Récupère la liste des membres d'une guilde.
+
+```http
+GET /data/wow/guild/{realmSlug}/{guildNameSlug}/roster
+```
+
+**Paramètres :**
+- `realmSlug` : Nom du serveur en minuscules avec tirets (ex: `varimathras`)
+- `guildNameSlug` : Nom de la guilde en minuscules avec tirets (ex: `renouveau`)
+
+**Paramètres de requête :**
+- `namespace=profile-eu`
+- `locale=fr_FR`
+
+**Headers :**
+- `Authorization: Bearer {TOKEN}`
+
+**Structure de réponse :**
+```json
+{
+  "_links": {
+    "self": {
+      "href": "https://eu.api.blizzard.com/data/wow/guild/varimathras/renouveau/roster?namespace=profile-eu"
+    }
+  },
+  "guild": {
+    "key": {...},
+    "name": "Renouveau",
+    "id": 36821412,
+    "realm": {
+      "key": {...},
+      "name": "Varimathras",
+      "id": 645,
+      "slug": "varimathras"
+    },
+    "faction": {
+      "type": "HORDE",
+      "name": "Horde"
+    }
+  },
+  "members": [
+    {
+      "character": {
+        "key": {...},
+        "name": "Danark",
+        "id": 81827414,
+        "realm": {
+          "key": {...},
+          "id": 647,
+          "slug": "les-sentinelles"
+        },
+        "level": 80,
+        "playable_class": {
+          "key": {...},
+          "id": 5
+        },
+        "playable_race": {
+          "key": {...},
+          "id": 10
+        },
+        "faction": {
+          "type": "HORDE"
+        }
+      },
+      "rank": 3
+    }
+  ]
+}
+```
+
+**Extraction des données utiles :**
+- `guild.name` : Nom de la guilde
+- `guild.realm.name` : Serveur de la guilde
+- `guild.faction.type` : Faction (HORDE/ALLIANCE)
+- `members[].character.name` : Nom du personnage
+- `members[].character.realm.slug` : Serveur du personnage (slug)
+- `members[].character.level` : Niveau du personnage
+- `members[].character.playable_class.id` : ID de la classe (à mapper)
+- `members[].rank` : Rang dans la guilde
+
+**Mapping des IDs de classe vers noms français :**
+- `1` : Guerrier
+- `2` : Paladin
+- `3` : Chasseur
+- `4` : Voleur
+- `5` : Prêtre
+- `6` : Chevalier de la mort
+- `7` : Chaman
+- `8` : Mage
+- `9` : Démoniste
+- `10` : Moine
+- `11` : Druide
+- `12` : Chasseur de démons
+- `13` : Évocateur
+
 ## Notes importantes
 - Les noms de personnages et serveurs doivent être en minuscules dans les URLs
+- Les personnages d'une guilde peuvent être sur différents serveurs connectés
+- Utiliser `character.realm.slug` pour le serveur du personnage (pas le serveur de la guilde)

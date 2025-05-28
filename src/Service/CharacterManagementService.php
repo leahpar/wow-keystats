@@ -124,19 +124,31 @@ class CharacterManagementService
                 }
 
                 $character = $member['character'];
+                
+                // Récupérer le nom du serveur depuis realm.slug ou fallback sur realm.name
+                $realmName = $character['realm']['slug'] ?? 'inconnu';
+                
+                // Récupérer la classe via l'ID si le nom n'est pas disponible
+                $className = 'Inconnu';
+                if (isset($character['playable_class']['id'])) {
+                    $classId = (string) $character['playable_class']['id'];
+                    $className = $this->getClassFrenchName($classId) ?? 'Inconnu';
+                }
+                
                 $members[] = [
                     'name' => $character['name'],
-                    'realm' => $character['realm']['name'],
+                    'realm' => $realmName,
                     'level' => $character['level'] ?? 0,
-                    'class' => $character['playable_class']['name'] ?? 'Inconnu'
+                    'class' => $className,
+                    'rank' => $member['rank'] ?? 0
                 ];
             }
 
             return [
                 'success' => true,
                 'members' => $members,
-                'guild_name' => $guildData['name'] ?? $guildName,
-                'guild_realm' => $guildData['realm']['name'] ?? $realm
+                'guild_name' => $guildData['guild']['name'] ?? $guildName,
+                'guild_realm' => $guildData['guild']['realm']['name'] ?? $realm
             ];
         } catch (\Exception $e) {
             return [
@@ -219,6 +231,27 @@ class CharacterManagementService
             '11' => 'druid',
             '12' => 'demonhunter',
             '13' => 'evoker'
+        ];
+
+        return $classMap[$classId] ?? null;
+    }
+
+    private function getClassFrenchName(string $classId): ?string
+    {
+        $classMap = [
+            '1' => 'Guerrier',
+            '2' => 'Paladin', 
+            '3' => 'Chasseur',
+            '4' => 'Voleur',
+            '5' => 'Prêtre',
+            '6' => 'Chevalier de la mort',
+            '7' => 'Chaman',
+            '8' => 'Mage',
+            '9' => 'Démoniste',
+            '10' => 'Moine',
+            '11' => 'Druide',
+            '12' => 'Chasseur de démons',
+            '13' => 'Évocateur'
         ];
 
         return $classMap[$classId] ?? null;
