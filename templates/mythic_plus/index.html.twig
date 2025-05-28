@@ -118,22 +118,25 @@
                                                     {% set dungeonRun = characterDungeonRun %}
                                                 {% endif %}
                                             {% endfor %}
-                                            {% if dungeonRun and (dungeonRun.seasonBest or dungeonRun.weeklyBest) %}
-                                                <div class="space-y-1">
-                                                    {% if dungeonRun.seasonBest %}
-                                                        <div class="text-sm font-bold {{ _self.getKeyColor(dungeonRun.seasonBest) }}">
-                                                            {{ dungeonRun.seasonBest }}
-                                                        </div>
-                                                    {% endif %}
-                                                    {% if dungeonRun.weeklyBest and dungeonRun.weeklyBest != dungeonRun.seasonBest %}
-                                                        <div class="text-xs {{ _self.getKeyColor(dungeonRun.weeklyBest) }} border-t border-gray-600 pt-1">
-                                                            {{ dungeonRun.weeklyBest }}
-                                                        </div>
+                                            <div class="space-y-1">
+                                                {% if dungeonRun and dungeonRun.seasonBest %}
+                                                    <div class="text-sm font-bold {{ _self.getKeyColor(dungeonRun.seasonBest) }}">
+                                                        {{ dungeonRun.seasonBest }}
+                                                    </div>
+                                                {% else %}
+                                                    <div class="text-sm font-bold text-gray-500">
+                                                        -
+                                                    </div>
+                                                {% endif %}
+                                                
+                                                <div class="text-xs border-t border-gray-600 pt-1">
+                                                    {% if dungeonRun and dungeonRun.weeklyBest %}
+                                                        <span class="{{ _self.getKeyColor(dungeonRun.weeklyBest) }}">{{ dungeonRun.weeklyBest }}</span>
+                                                    {% else %}
+                                                        <span class="text-gray-500">-</span>
                                                     {% endif %}
                                                 </div>
-                                            {% else %}
-                                                <span class="text-gray-500 text-sm">-</span>
-                                            {% endif %}
+                                            </div>
                                         </td>
                                     {% endfor %}
                                 </tr>
@@ -171,7 +174,7 @@
                         <h4 class="font-medium mb-2">Format d'affichage :</h4>
                         <ul class="space-y-1 text-gray-300">
                             <li><strong>Ligne du haut</strong> : Meilleur de la saison</li>
-                            <li><strong>Ligne du bas</strong> : Meilleur de la semaine (si différent)</li>
+                            <li><strong>Ligne du bas</strong> : Meilleur de la semaine</li>
                             <li><strong>-</strong> : Aucune donnée disponible</li>
                         </ul>
                     </div>
