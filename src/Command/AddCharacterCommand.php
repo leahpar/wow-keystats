@@ -166,13 +166,13 @@ class AddCharacterCommand extends Command
             '3' => 'hunter',
             '4' => 'rogue',
             '5' => 'priest',
-            '6' => 'death-knight',
+            '6' => 'deathknight',
             '7' => 'shaman',
             '8' => 'mage',
             '9' => 'warlock',
             '10' => 'monk',
             '11' => 'druid',
-            '12' => 'demon-hunter',
+            '12' => 'demonhunter',
             '13' => 'evoker'
         ];
 
