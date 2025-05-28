@@ -116,14 +116,23 @@ class ConfigurationService
         $data = ['dungeons' => []];
 
         foreach ($dungeons as $dungeon) {
+            // Nettoyer l'encodage UTF-8
+            $name = mb_convert_encoding($dungeon->name, 'UTF-8', 'UTF-8');
+            $shortName = mb_convert_encoding($dungeon->shortName, 'UTF-8', 'UTF-8');
+            
             $data['dungeons'][] = [
                 'id' => $dungeon->id,
-                'name' => $dungeon->name,
-                'short_name' => $dungeon->shortName
+                'name' => $name,
+                'short_name' => $shortName
             ];
         }
 
         $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if ($json === false) {
+            $error = json_last_error_msg();
+            throw new \RuntimeException("Erreur lors de l'encodage JSON: $error");
+        }
+        
         if (file_put_contents($filePath, $json) === false) {
             throw new \RuntimeException('Impossible d\'écrire le fichier des donjons: ' . $filePath);
         }
