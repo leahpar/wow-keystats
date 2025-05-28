@@ -134,6 +134,21 @@ class BlizzardApiService
     /**
      * @return array<string, mixed>|null
      */
+    public function getCharacterWeeklyData(Character $character): ?array
+    {
+        try {
+            return $this->getCharacterMythicPlusProfile(
+                $character->realm,
+                $character->name
+            );
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
     public function getCharacterProfileByName(string $name, string $realm, string $region = 'eu'): ?array
     {
         $url = sprintf(

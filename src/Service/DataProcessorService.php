@@ -47,7 +47,9 @@ class DataProcessorService
                 return null;
             }
 
-            $dungeonRuns = $this->processDungeonData($seasonData, $dungeons);
+            $weeklyData = $this->blizzardApiService->getCharacterWeeklyData($character);
+
+            $dungeonRuns = $this->processDungeonData($seasonData, $weeklyData, $dungeons);
 
             return new CharacterData(
                 name: $character->name,
@@ -63,10 +65,11 @@ class DataProcessorService
 
     /**
      * @param array<string, mixed>|null $seasonData
+     * @param array<string, mixed>|null $weeklyData
      * @param array<Dungeon> $dungeons
      * @return array<DungeonRun>
      */
-    private function processDungeonData(?array $seasonData, array $dungeons): array
+    private function processDungeonData(?array $seasonData, ?array $weeklyData, array $dungeons): array
     {
         $dungeonRuns = [];
 
@@ -75,11 +78,11 @@ class DataProcessorService
         }
 
         $seasonBests = $seasonData['best_runs'] ?? [];
-        $weeklyBests = $seasonData['recent_runs'] ?? [];
+        $weeklyBests = $weeklyData['current_period']['best_runs'] ?? [];
 
         foreach ($dungeons as $dungeon) {
             $seasonBest = $this->findBestKeyLevel($seasonBests, $dungeon->name);
-            $weeklyBest = $this->findWeeklyBestKeyLevel($weeklyBests, $dungeon->name);
+            $weeklyBest = $this->findBestKeyLevel($weeklyBests, $dungeon->name);
 
             // Ne stocker que les donjons avec au moins un run valide
             if ($seasonBest > 0 || $weeklyBest > 0) {
@@ -114,39 +117,6 @@ class DataProcessorService
         return $bestLevel;
     }
 
-    /**
-     * @param array<array<string, mixed>> $runs
-     * @param string $dungeonName
-     */
-    private function findWeeklyBestKeyLevel(array $runs, string $dungeonName): int
-    {
-        $bestLevel = 0;
-        $currentWeekStart = $this->getCurrentWeekStart();
-
-        foreach ($runs as $run) {
-            if (($run['dungeon']['name'] ?? '') === $dungeonName) {
-                $runTimestamp = strtotime($run['completed_timestamp'] ?? '');
-                if ($runTimestamp >= $currentWeekStart) {
-                    $level = $run['keystone_level'] ?? 0;
-                    if ($level > $bestLevel) {
-                        $bestLevel = $level;
-                    }
-                }
-            }
-        }
-
-        return $bestLevel;
-    }
-
-    private function getCurrentWeekStart(): int
-    {
-        $now = time();
-        $dayOfWeek = (int) date('w', $now);
-        $tuesdayOffset = ($dayOfWeek >= 2) ? $dayOfWeek - 2 : $dayOfWeek + 5;
-        $tuesdayStart = strtotime('today', $now) - ($tuesdayOffset * 24 * 60 * 60);
-        
-        return $tuesdayStart;
-    }
 
     /**
      * @param array<CharacterData> $characterDataList
