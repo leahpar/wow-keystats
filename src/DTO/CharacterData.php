@@ -10,7 +10,9 @@ readonly class CharacterData
     public function __construct(
         public string $name,
         public int $mythicPlusScore,
-        public array $dungeons
+        public array $dungeons,
+        public ?string $classEn = null,
+        public ?string $class = null
     ) {
     }
 }

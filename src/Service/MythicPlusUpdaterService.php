@@ -89,11 +89,27 @@ class MythicPlusUpdaterService
             return [];
         }
 
+        // Récupérer les personnages configurés pour obtenir les classEn
+        $configuredCharacters = $this->configurationService->getCharacters();
+        $charactersMap = [];
+        foreach ($configuredCharacters as $character) {
+            $charactersMap[$character->name] = $character;
+        }
+
         $characterDataList = [];
         foreach ($data['characters'] as $characterInfo) {
             if (!is_array($characterInfo)) {
                 continue;
             }
+
+            $characterName = $characterInfo['name'] ?? '';
+            
+            // Ignorer les personnages absents de config.json
+            if (!isset($charactersMap[$characterName])) {
+                continue;
+            }
+
+            $configCharacter = $charactersMap[$characterName];
             
             $dungeonRuns = [];
             foreach ($characterInfo['dungeons'] ?? [] as $dungeonInfo) {
@@ -109,9 +125,11 @@ class MythicPlusUpdaterService
             }
 
             $characterDataList[] = new CharacterData(
-                name: $characterInfo['name'] ?? '',
+                name: $characterName,
                 mythicPlusScore: $characterInfo['mythic_plus_score'] ?? 0,
-                dungeons: $dungeonRuns
+                dungeons: $dungeonRuns,
+                classEn: $configCharacter->classEn,
+                class: $configCharacter->class
             );
         }
 

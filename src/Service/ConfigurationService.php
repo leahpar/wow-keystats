@@ -42,7 +42,8 @@ class ConfigurationService
                 $characterData['name'],
                 $characterData['realm'],
                 $characterData['region'],
-                $characterData['class']
+                $characterData['class'],
+                $characterData['class_en'] ?? null
             );
         }
 
@@ -159,7 +160,8 @@ class ConfigurationService
             'name' => $character->name,
             'realm' => $character->realm,
             'region' => $character->region,
-            'class' => $character->class
+            'class' => $character->class,
+            'class_en' => $character->classEn
         ];
 
         $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
