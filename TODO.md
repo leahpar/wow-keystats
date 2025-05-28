@@ -75,15 +75,14 @@
 
 ### 4.1 Commande de mise à jour
 - [X] `mythic-plus:update` - commande principale
-- [ ] Options : `--character=nom`, `--verbose`
 - [ ] Logs détaillés des opérations
 - [ ] Logs rotatifs
 
 ### 4.2 Commandes utilitaires
-- [ ] `app:mythic-plus:test-api` - test de connexion API
-- [ ] `app:mythic-plus:validate-config` - validation des fichiers config
-- [ ] `app:mythic-plus:dungeons` - Récupération des donjons saison (remplissage du `var/dungeons.json`)
-- [ ] `app:mythic-plus:character` - Ajoute un personnage à suivre (remplissage du `var/config.json`)
+- [X] `app:mythic-plus:test-api` - test de connexion API
+- [X] `app:mythic-plus:validate-config` - validation des fichiers config
+- [X] `app:mythic-plus:dungeons` - Récupération des donjons saison (remplissage du `var/dungeons.json`)
+- [X] `app:mythic-plus:character` - Ajoute un personnage à suivre (remplissage du `var/config.json`)
 - [ ] `app:mythic-plus:clear-data` - remise à zéro des données
 
 ## Phase 5 : Tests et finalisation
@@ -110,6 +109,7 @@
 
 ### Validation Phase 4
 - ✅ Commande de mise à jour fonctionnelle
+- ✅ Commandes utilitaires implémentées
 - ✅ Cron configuré et testé
 - ✅ Logs exploitables
 

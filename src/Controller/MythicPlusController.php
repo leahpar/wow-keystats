@@ -24,9 +24,12 @@ class MythicPlusController extends AbstractController
         try {
             // Lecture des données stockées uniquement (pas de mise à jour)
             $characterDataList = $this->updaterService->getStoredCharacterData();
-            $dungeons = $this->configurationService->getDungeons();
+            $allDungeons = $this->configurationService->getDungeons();
             $seasonInfo = $this->configurationService->getSeasonInfo();
             $lastUpdate = $this->updaterService->getLastUpdateTime();
+            
+            // Filtrer les donjons qui ont au moins une clé
+            $dungeons = $this->filterDungeonsWithKeys($allDungeons, $characterDataList);
             
             // Calcul de stats simples sans appel API
             $stats = $this->calculateSimpleStats($characterDataList);
@@ -43,6 +46,37 @@ class MythicPlusController extends AbstractController
                 'error_message' => 'Impossible de charger les données stockées: ' . $e->getMessage()
             ]);
         }
+    }
+
+    /**
+     * @param array<\App\DTO\Dungeon> $dungeons
+     * @param array<\App\DTO\CharacterData> $characterDataList
+     * @return array<\App\DTO\Dungeon>
+     */
+    private function filterDungeonsWithKeys(array $dungeons, array $characterDataList): array
+    {
+        $filteredDungeons = [];
+        
+        foreach ($dungeons as $dungeon) {
+            $hasKey = false;
+            
+            // Vérifier si au moins un personnage a une clé pour ce donjon
+            foreach ($characterDataList as $characterData) {
+                foreach ($characterData->dungeons as $dungeonRun) {
+                    if ($dungeonRun->dungeonId === $dungeon->id && 
+                        ($dungeonRun->seasonBest > 0 || $dungeonRun->weeklyBest > 0)) {
+                        $hasKey = true;
+                        break 2;
+                    }
+                }
+            }
+            
+            if ($hasKey) {
+                $filteredDungeons[] = $dungeon;
+            }
+        }
+        
+        return $filteredDungeons;
     }
 
     /**
