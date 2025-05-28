@@ -11,7 +11,8 @@ class BlizzardApiService
 {
     public function __construct(
         private readonly HttpClientInterface $httpClient,
-        private readonly BlizzardAuthService $authService
+        private readonly BlizzardAuthService $authService,
+        private readonly RateLimiterService $rateLimiter
     ) {
     }
 
@@ -251,6 +252,9 @@ class BlizzardApiService
      */
     private function makeRequest(string $url, array $queryParams = []): array
     {
+        // Appliquer le rate limiting avant chaque requête
+        $this->rateLimiter->throttle('blizzard_api');
+        
         $response = $this->httpClient->request('GET', $url, [
             'headers' => [
                 'Authorization' => 'Bearer ' . $this->authService->getAccessToken(),
