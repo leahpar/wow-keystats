@@ -1,3 +1,24 @@
-body {
-    background-color: skyblue;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Couleurs spécifiques pour les niveaux de clés et scores selon les spécifications */
+.text-wow-white {
+    color: #fff;
+}
+
+.text-wow-green {
+    color: #1eff00;
+}
+
+.text-wow-blue {
+    color: #0070dd;
+}
+
+.text-wow-purple {
+    color: #a335ee;
+}
+
+.text-wow-orange {
+    color: #ff8000;
 }

@@ -2,6 +2,36 @@
 
 {% block title %}{{ parent() }} - Tableau des scores{% endblock %}
 
+{# Fonction pour déterminer la couleur d'une clé selon les spécifications exactes #}
+{% macro getKeyColor(level) %}
+    {% if level == 0 or level == 1 %}
+        text-wow-white
+    {% elseif level >= 2 and level <= 3 %}
+        text-wow-green
+    {% elseif level >= 4 and level <= 5 %}
+        text-wow-blue
+    {% elseif level >= 6 and level <= 7 %}
+        text-wow-purple
+    {% else %}
+        text-wow-orange
+    {% endif %}
+{% endmacro %}
+
+{# Fonction pour déterminer la couleur d'un score selon les spécifications exactes #}
+{% macro getScoreColor(score) %}
+    {% if score < 1000 %}
+        text-wow-white
+    {% elseif score < 1500 %}
+        text-wow-green
+    {% elseif score < 1800 %}
+        text-wow-blue
+    {% elseif score < 2200 %}
+        text-wow-purple
+    {% else %}
+        text-wow-orange
+    {% endif %}
+{% endmacro %}
+
 {% block body %}
     <div class="space-y-8">
         <!-- Informations générales -->
@@ -61,7 +91,7 @@
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-center">
-                                        <span class="text-lg font-bold text-purple-400">
+                                        <span class="text-lg font-bold {{ _self.getScoreColor(character.mythicPlusScore) }}">
                                             {{ character.mythicPlusScore }}
                                         </span>
                                     </td>
@@ -76,12 +106,12 @@
                                             {% if dungeonRun and (dungeonRun.seasonBest or dungeonRun.weeklyBest) %}
                                                 <div class="space-y-1">
                                                     {% if dungeonRun.seasonBest %}
-                                                        <div class="text-sm font-bold {{ dungeonRun.seasonBest >= 15 ? 'text-orange-400' : (dungeonRun.seasonBest >= 10 ? 'text-blue-400' : 'text-green-400') }}">
+                                                        <div class="text-sm font-bold {{ _self.getKeyColor(dungeonRun.seasonBest) }}">
                                                             {{ dungeonRun.seasonBest }}
                                                         </div>
                                                     {% endif %}
                                                     {% if dungeonRun.weeklyBest and dungeonRun.weeklyBest != dungeonRun.seasonBest %}
-                                                        <div class="text-xs text-gray-400 border-t border-gray-600 pt-1">
+                                                        <div class="text-xs {{ _self.getKeyColor(dungeonRun.weeklyBest) }} border-t border-gray-600 pt-1">
                                                             {{ dungeonRun.weeklyBest }}
                                                         </div>
                                                     {% endif %}
@@ -101,13 +131,25 @@
             <!-- Légende -->
             <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
                 <h3 class="text-lg font-semibold mb-3 text-blue-400">Légende</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                     <div>
                         <h4 class="font-medium mb-2">Niveaux de clés :</h4>
                         <ul class="space-y-1 text-gray-300">
-                            <li><span class="text-green-400 font-bold">Vert</span> : Niveaux 2-9</li>
-                            <li><span class="text-blue-400 font-bold">Bleu</span> : Niveaux 10-14</li>
-                            <li><span class="text-orange-400 font-bold">Orange</span> : Niveau 15+</li>
+                            <li><span class="text-wow-white font-bold">Blanc</span> : Niveaux 0-1</li>
+                            <li><span class="text-wow-green font-bold">Vert</span> : Niveaux 2-3</li>
+                            <li><span class="text-wow-blue font-bold">Bleu</span> : Niveaux 4-5</li>
+                            <li><span class="text-wow-purple font-bold">Violet</span> : Niveaux 6-7</li>
+                            <li><span class="text-wow-orange font-bold">Orange</span> : Niveau 8+</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-medium mb-2">Scores :</h4>
+                        <ul class="space-y-1 text-gray-300">
+                            <li><span class="text-wow-white font-bold">Blanc</span> : &lt;1000</li>
+                            <li><span class="text-wow-green font-bold">Vert</span> : 1000-1499</li>
+                            <li><span class="text-wow-blue font-bold">Bleu</span> : 1500-1799</li>
+                            <li><span class="text-wow-purple font-bold">Violet</span> : 1800-2199</li>
+                            <li><span class="text-wow-orange font-bold">Orange</span> : 2200+</li>
                         </ul>
                     </div>
                     <div>
