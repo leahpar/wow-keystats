@@ -32,6 +32,26 @@
     {% endif %}
 {% endmacro %}
 
+{# Fonction pour calculer le temps écoulé depuis la dernière mise à jour #}
+{% macro getTimeAgo(lastUpdate) %}
+    {% set now = date() %}
+    {% set diff = now.timestamp - lastUpdate.timestamp %}
+    {% set minutes = (diff / 60)|round %}
+    {% if minutes < 1 %}
+        il y a moins d'une minute
+    {% elseif minutes < 60 %}
+        il y a {{ minutes }} minute{{ minutes > 1 ? 's' : '' }}
+    {% else %}
+        {% set hours = (minutes / 60)|round %}
+        {% if hours < 24 %}
+            il y a {{ hours }} heure{{ hours > 1 ? 's' : '' }}
+        {% else %}
+            {% set days = (hours / 24)|round %}
+            il y a {{ days }} jour{{ days > 1 ? 's' : '' }}
+        {% endif %}
+    {% endif %}
+{% endmacro %}
+
 {% block body %}
     <div class="space-y-8">
         <!-- Informations générales -->
@@ -51,11 +71,6 @@
                 </div>
             </div>
             
-            {% if last_update %}
-                <div class="mt-4 text-center text-sm text-gray-400">
-                    Dernière mise à jour : {{ last_update.format('d/m/Y à H:i:s') }}
-                </div>
-            {% endif %}
         </div>
 
         <!-- Tableau principal -->
@@ -172,6 +187,13 @@
                     Utilisez la commande <code class="bg-gray-700 px-2 py-1 rounded">php bin/console mythic-plus:update</code> pour mettre à jour les données.
                 </p>
             </div>
+        {% endif %}
+        
+        <!-- Footer avec dernière mise à jour -->
+        {% if last_update %}
+            <footer class="text-center text-sm text-gray-500 mt-8 pb-4">
+                Dernière mise à jour {{ _self.getTimeAgo(last_update) }}
+            </footer>
         {% endif %}
     </div>
 {% endblock %}
