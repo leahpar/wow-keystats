@@ -72,6 +72,22 @@ class BlizzardApiService
     /**
      * @return array<string, mixed>
      */
+    public function getMythicKeystoneDungeonIndex(): array
+    {
+        $url = sprintf(
+            '%s/data/wow/mythic-keystone/dungeon/index',
+            $this->authService->getApiBaseUrl()
+        );
+
+        return $this->makeRequest($url, [
+            'namespace' => 'dynamic-eu',
+            'locale' => 'fr_FR',
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function getMythicKeystoneDungeon(int $dungeonId): array
     {
         $url = sprintf(
@@ -139,6 +155,34 @@ class BlizzardApiService
     /**
      * @return Dungeon[]
      */
+    public function getAllDungeons(): array
+    {
+        $indexData = $this->getMythicKeystoneDungeonIndex();
+        
+        if (!isset($indexData['dungeons'])) {
+            return [];
+        }
+
+        $dungeons = [];
+        foreach ($indexData['dungeons'] as $dungeonRef) {
+            $dungeonId = $dungeonRef['id'];
+            $dungeonName = $dungeonRef['name'] ?? null;
+            
+            if ($dungeonName) {
+                $dungeons[] = new Dungeon(
+                    $dungeonId,
+                    $dungeonName,
+                    $this->generateShortName($dungeonName)
+                );
+            }
+        }
+
+        return $dungeons;
+    }
+
+    /**
+     * @return Dungeon[]
+     */
     public function getSeasonDungeons(int $seasonId): array
     {
         $seasonData = $this->getMythicKeystoneSeason($seasonId);
@@ -189,9 +233,10 @@ class BlizzardApiService
      */
     private function makeRequest(string $url, array $queryParams = []): array
     {
-        $queryParams['access_token'] = $this->authService->getAccessToken();
-
         $response = $this->httpClient->request('GET', $url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $this->authService->getAccessToken(),
+            ],
             'query' => $queryParams,
         ]);
 

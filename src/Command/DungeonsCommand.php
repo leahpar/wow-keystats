@@ -34,10 +34,10 @@ class DungeonsCommand extends Command
             $io->text("Saison actuelle: {$seasonInfo->name} (ID: {$seasonInfo->id})");
 
             $io->section('Récupération depuis l\'API Blizzard');
-            $dungeons = $this->apiService->getSeasonDungeons($seasonInfo->id);
+            $dungeons = $this->apiService->getAllDungeons();
 
             if (empty($dungeons)) {
-                $io->warning('Aucun donjon trouvé pour cette saison');
+                $io->warning('Aucun donjon trouvé');
                 return Command::SUCCESS;
             }
 

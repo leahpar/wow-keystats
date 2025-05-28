@@ -38,7 +38,9 @@ GET /profile/wow/character/{realmSlug}/{characterName}/mythic-keystone-profile/s
 **Paramètres de requête :**
 - `namespace=profile-eu`
 - `locale=fr_FR`
-- `access_token={TOKEN}`
+
+**Headers :**
+- `Authorization: Bearer {TOKEN}`
 
 **Structure de réponse :**
 ```json
@@ -117,14 +119,52 @@ GET /data/wow/mythic-keystone/season/{seasonId}
 **Paramètres de requête :**
 - `namespace=dynamic-eu`
 - `locale=fr_FR`
-- `access_token={TOKEN}`
 
-### 4. Informations sur les donjons
-Récupère les métadonnées d'un donjon.
+**Headers :**
+- `Authorization: Bearer {TOKEN}`
+
+### 4. Liste des donjons
+Récupère la liste de tous les donjons Mythique+ disponibles.
+
+```http
+GET /data/wow/mythic-keystone/dungeon/index
+```
+
+**Paramètres de requête :**
+- `namespace=dynamic-eu`
+- `locale=fr_FR`
+
+**Headers :**
+- `Authorization: Bearer {TOKEN}`
+
+**Structure de réponse :**
+```json
+{
+  "dungeons": [
+    {
+      "key": {
+        "href": "https://eu.api.blizzard.com/data/wow/mythic-keystone/dungeon/12345?namespace=dynamic-eu"
+      },
+      "name": "La Voûte de Pierre",
+      "id": 12345
+    }
+  ]
+}
+```
+
+### 5. Informations sur un donjon spécifique
+Récupère les métadonnées détaillées d'un donjon.
 
 ```http
 GET /data/wow/mythic-keystone/dungeon/{dungeonId}
 ```
+
+**Paramètres de requête :**
+- `namespace=dynamic-eu`
+- `locale=fr_FR`
+
+**Headers :**
+- `Authorization: Bearer {TOKEN}`
 
 ## Gestion des données
 
