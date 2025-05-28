@@ -79,11 +79,14 @@ class DataProcessorService
             $seasonBest = $this->findBestKeyLevel($seasonBests, $dungeon->name);
             $weeklyBest = $this->findWeeklyBestKeyLevel($weeklyBests, $dungeon->name);
 
-            $dungeonRuns[] = new DungeonRun(
-                dungeonId: $dungeon->id,
-                seasonBest: $seasonBest > 0 ? $seasonBest : null,
-                weeklyBest: $weeklyBest > 0 ? $weeklyBest : null
-            );
+            // Ne stocker que les donjons avec au moins un run valide
+            if ($seasonBest > 0 || $weeklyBest > 0) {
+                $dungeonRuns[] = new DungeonRun(
+                    dungeonId: $dungeon->id,
+                    seasonBest: $seasonBest > 0 ? $seasonBest : null,
+                    weeklyBest: $weeklyBest > 0 ? $weeklyBest : null
+                );
+            }
         }
 
         return $dungeonRuns;
