@@ -8,7 +8,8 @@ readonly class Character
         public string $name,
         public string $realm,
         public string $region,
-        public string $class
+        public string $class,
+        public ?string $classEn = null
     ) {
     }
 

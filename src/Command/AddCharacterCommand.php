@@ -88,7 +88,8 @@ class AddCharacterCommand extends Command
                 $io->text("Serveur correct récupéré: {$realm}");
             }
             
-            // Utiliser la classe récupérée de l'API ou celle fournie en option
+            // Récupérer la classe en français et anglais
+            $classEn = null;
             if (!$class && isset($characterData['character_class']['name'])) {
                 $class = $characterData['character_class']['name'];
                 $io->text("Classe détectée: {$class}");
@@ -96,13 +97,27 @@ class AddCharacterCommand extends Command
                 $class = 'Inconnu';
                 $io->warning('Classe non détectée par l\'API');
             }
+            
+            // Récupérer la classe en anglais depuis l'API
+            if (isset($characterData['character_class']['key']['href'])) {
+                // Extraire l'identifiant de classe depuis l'URL
+                $classUrl = $characterData['character_class']['key']['href'];
+                if (preg_match('/playable-class\/(\d+)/', $classUrl, $matches)) {
+                    $classId = $matches[1];
+                    $classEn = $this->getClassEnglishName($classId);
+                    if ($classEn) {
+                        $io->text("Classe en anglais: {$classEn}");
+                    }
+                }
+            }
 
             // Créer l'objet Character
             $character = new Character(
                 name: $name,
                 realm: $realm,
                 region: $region,
-                class: $class
+                class: $class,
+                classEn: $classEn
             );
 
             $io->section('Informations du personnage');
@@ -111,6 +126,7 @@ class AddCharacterCommand extends Command
                 ['Serveur', $character->realm],
                 ['Région', $character->region],
                 ['Classe', $character->class],
+                ['Classe (EN)', $character->classEn ?? 'N/A'],
                 ['Slug serveur', $character->getRealmSlug()],
             ]);
 
@@ -140,5 +156,26 @@ class AddCharacterCommand extends Command
             $io->error('Erreur lors de l\'ajout du personnage: ' . $e->getMessage());
             return Command::FAILURE;
         }
+    }
+
+    private function getClassEnglishName(string $classId): ?string
+    {
+        $classMap = [
+            '1' => 'warrior',
+            '2' => 'paladin',
+            '3' => 'hunter',
+            '4' => 'rogue',
+            '5' => 'priest',
+            '6' => 'death-knight',
+            '7' => 'shaman',
+            '8' => 'mage',
+            '9' => 'warlock',
+            '10' => 'monk',
+            '11' => 'druid',
+            '12' => 'demon-hunter',
+            '13' => 'evoker'
+        ];
+
+        return $classMap[$classId] ?? null;
     }
 }
