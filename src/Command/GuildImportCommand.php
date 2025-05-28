@@ -29,7 +29,7 @@ class GuildImportCommand extends Command
             ->addArgument('guild-name', InputArgument::OPTIONAL, 'Nom de la guilde')
             ->addArgument('realm', InputArgument::OPTIONAL, 'Serveur de la guilde')
             ->addOption('region', 'r', InputOption::VALUE_OPTIONAL, 'Région (eu, us, kr, tw)', 'eu')
-            ->addOption('min-level', 'm', InputOption::VALUE_OPTIONAL, 'Niveau minimum des personnages à importer', 80)
+            ->addOption('min-level', 'm', InputOption::VALUE_OPTIONAL, 'Niveau minimum des personnages à importer (forcé à 80)', 80)
             ->addOption('dry-run', 'd', InputOption::VALUE_NONE, 'Simulation sans modification des fichiers')
         ;
     }
@@ -81,12 +81,12 @@ class GuildImportCommand extends Command
             $io->success("Guilde trouvée: {$guildResult['guild_name']}-{$guildResult['guild_realm']}");
             $io->text("Nombre de membres: " . count($guildResult['members']));
 
-            // Filtrer par niveau
-            $filteredMembers = array_filter($guildResult['members'], fn($member) => $member['level'] >= $minLevel);
-            $io->text("Membres niveau {$minLevel}+: " . count($filteredMembers));
+            // Filtrer par niveau exact 80
+            $filteredMembers = array_filter($guildResult['members'], fn($member) => $member['level'] === 80);
+            $io->text("Membres niveau 80: " . count($filteredMembers));
 
             if (empty($filteredMembers)) {
-                $io->warning("Aucun membre de niveau {$minLevel} ou plus trouvé");
+                $io->warning("Aucun membre de niveau 80 trouvé");
                 return Command::SUCCESS;
             }
 
@@ -110,13 +110,13 @@ class GuildImportCommand extends Command
             $io->table(['Nom', 'Serveur', 'Niveau', 'Classe'], $memberTable);
 
             // Confirmer l'import
-            if (!$dryRun && !$io->confirm("Importer ces " . count($filteredMembers) . " membres ?", true)) {
+            if (!$dryRun && !$io->confirm("Importer ces " . count($filteredMembers) . " membres de niveau 80 ?", true)) {
                 $io->text('Import annulé');
                 return Command::SUCCESS;
             }
 
             if ($dryRun) {
-                $io->info("En mode simulation, " . count($filteredMembers) . " membres seraient importés");
+                $io->info("En mode simulation, " . count($filteredMembers) . " membres de niveau 80 seraient importés");
                 return Command::SUCCESS;
             }
 
@@ -125,7 +125,7 @@ class GuildImportCommand extends Command
             $progressBar = $io->createProgressBar(count($filteredMembers));
             $progressBar->start();
 
-            $result = $this->characterManagementService->importGuildMembers($guildName, $realm, $region, $minLevel);
+            $result = $this->characterManagementService->importGuildMembers($guildName, $realm, $region, 80);
             
             $progressBar->finish();
             $io->newLine(2);

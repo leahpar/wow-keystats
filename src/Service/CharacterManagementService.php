@@ -175,8 +175,8 @@ class CharacterManagementService
         $errors = [];
 
         foreach ($guildResult['members'] as $member) {
-            // Filtrer par niveau minimum
-            if ($member['level'] < $minLevel) {
+            // Filtrer par niveau exact 80
+            if ($member['level'] !== 80) {
                 $skipped[] = "{$member['name']} (niveau {$member['level']})";
                 continue;
             }
