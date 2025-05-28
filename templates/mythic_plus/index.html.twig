@@ -126,24 +126,13 @@
                                         {% set dungeonRun = characterDungeonRun %}
                                     {% endif %}
                                 {% endfor %}
-                                <div class="space-y-1">
-                                    {% if dungeonRun and dungeonRun.seasonBest %}
-                                        <div class="text-sm font-bold {{ _self.getKeyColor(dungeonRun.seasonBest) }}">
-                                            {{ dungeonRun.seasonBest }}
-                                        </div>
-                                    {% else %}
-                                        <div class="text-sm font-bold text-gray-500">
-                                            -
-                                        </div>
-                                    {% endif %}
+                                <div class="text-sm">
+                                    {% set weeklyKey = dungeonRun and dungeonRun.weeklyBest ? dungeonRun.weeklyBest : '-' %}
+                                    {% set seasonKey = dungeonRun and dungeonRun.seasonBest ? dungeonRun.seasonBest : '-' %}
                                     
-                                    <div class="text-xs border-t border-gray-600 pt-1">
-                                        {% if dungeonRun and dungeonRun.weeklyBest %}
-                                            <span class="{{ _self.getKeyColor(dungeonRun.weeklyBest) }}">{{ dungeonRun.weeklyBest }}</span>
-                                        {% else %}
-                                            <span class="text-gray-500">-</span>
-                                        {% endif %}
-                                    </div>
+                                    <span class="{{ dungeonRun and dungeonRun.weeklyBest ? _self.getKeyColor(dungeonRun.weeklyBest) : 'text-gray-500' }}">{{ weeklyKey }}</span>
+                                    <span class="text-gray-400 mx-1">/</span>
+                                    <span class="{{ dungeonRun and dungeonRun.seasonBest ? _self.getKeyColor(dungeonRun.seasonBest) : 'text-gray-500' }}">{{ seasonKey }}</span>
                                 </div>
                             </div>
                         {% endfor %}
