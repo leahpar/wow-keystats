@@ -115,6 +115,11 @@ class MythicPlusUpdaterService
             );
         }
 
+        // Trier par score décroissant
+        usort($characterDataList, function (CharacterData $a, CharacterData $b) {
+            return $b->mythicPlusScore <=> $a->mythicPlusScore;
+        });
+
         return $characterDataList;
     }
 
