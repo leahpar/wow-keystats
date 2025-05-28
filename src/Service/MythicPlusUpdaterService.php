@@ -29,7 +29,7 @@ class MythicPlusUpdaterService
         $characterDataList = $this->dataProcessorService->fetchCharacterData(
             $characters,
             $dungeons,
-            $seasonInfo['current_season_id']
+            $seasonInfo->id
         );
 
         $this->saveCharacterData($characterDataList);

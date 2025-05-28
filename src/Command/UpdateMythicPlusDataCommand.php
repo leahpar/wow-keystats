@@ -12,7 +12,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
-    name: 'mythic-plus:update',
+    name: 'app:mythic-plus:update',
     description: 'Met à jour les données Mythic+ depuis l\'API Blizzard'
 )]
 class UpdateMythicPlusDataCommand extends Command
