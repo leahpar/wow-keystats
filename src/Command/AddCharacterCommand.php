@@ -77,6 +77,17 @@ class AddCharacterCommand extends Command
 
             $io->success("Personnage trouvé sur l'API !");
             
+            // Utiliser le nom et serveur corrects récupérés de l'API (avec la bonne casse)
+            if (isset($characterData['name'])) {
+                $name = $characterData['name'];
+                $io->text("Nom correct récupéré: {$name}");
+            }
+            
+            if (isset($characterData['realm']['name'])) {
+                $realm = $characterData['realm']['name'];
+                $io->text("Serveur correct récupéré: {$realm}");
+            }
+            
             // Utiliser la classe récupérée de l'API ou celle fournie en option
             if (!$class && isset($characterData['character_class']['name'])) {
                 $class = $characterData['character_class']['name'];
