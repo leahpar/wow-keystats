@@ -38,6 +38,66 @@ class MythicPlusUpdaterService
     }
 
     /**
+     * @return CharacterData|null
+     */
+    public function updateSingleCharacter(string $characterName): ?CharacterData
+    {
+        $characters = $this->configurationService->getCharacters();
+        $dungeons = $this->configurationService->getDungeons();
+        $seasonInfo = $this->configurationService->getSeasonInfo();
+
+        // Trouver le personnage spécifique
+        $targetCharacter = null;
+        foreach ($characters as $character) {
+            if (strtolower($character->name) === strtolower($characterName)) {
+                $targetCharacter = $character;
+                break;
+            }
+        }
+
+        if ($targetCharacter === null) {
+            return null;
+        }
+
+        // Mettre à jour seulement ce personnage
+        $characterDataList = $this->dataProcessorService->fetchCharacterData(
+            [$targetCharacter],
+            $dungeons,
+            $seasonInfo->id
+        );
+
+        if (empty($characterDataList)) {
+            return null;
+        }
+
+        // Récupérer les données existantes et les mettre à jour
+        $existingData = $this->getStoredCharacterData();
+        $updatedCharacterData = $characterDataList[0];
+
+        // Remplacer ou ajouter le personnage dans les données existantes
+        $updatedList = [];
+        $characterUpdated = false;
+        
+        foreach ($existingData as $existingCharacter) {
+            if (strtolower($existingCharacter->name) === strtolower($characterName)) {
+                $updatedList[] = $updatedCharacterData;
+                $characterUpdated = true;
+            } else {
+                $updatedList[] = $existingCharacter;
+            }
+        }
+
+        // Si le personnage n'était pas dans les données existantes, l'ajouter
+        if (!$characterUpdated) {
+            $updatedList[] = $updatedCharacterData;
+        }
+
+        $this->saveCharacterData($updatedList);
+
+        return $updatedCharacterData;
+    }
+
+    /**
      * @param array<CharacterData> $characterDataList
      */
     private function saveCharacterData(array $characterDataList): void
