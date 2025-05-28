@@ -73,76 +73,79 @@
             
         </div>
 
-        <!-- Tableau principal -->
+        <!-- Grille principale -->
         {% if characters is not empty %}
-            <div class="bg-gray-800 rounded-lg overflow-hidden border border-gray-700">
+            <div class="bg-gray-800 rounded-lg border border-gray-700">
                 <div class="overflow-x-auto">
-                    <table class="min-w-full">
-                        <thead class="bg-gray-700">
-                            <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                                    Personnage
-                                </th>
-                                <th class="px-6 py-3 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">
-                                    Score M+
-                                </th>
-                                {% for dungeon in dungeons %}
-                                    <th class="px-3 py-3 text-center text-xs font-medium text-gray-300 uppercase tracking-wider">
-                                        <div class="transform -rotate-45 origin-center whitespace-nowrap">
-                                            {{ dungeon.shortName }}
-                                        </div>
-                                    </th>
+                    <div class="mythic-grid bg-gray-800" style="--dungeon-count: {{ dungeons|length }}; min-width: fit-content;">
+                    <!-- En-têtes -->
+                    <div class="bg-gray-700 px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider border-b border-gray-600">
+                        Personnage
+                    </div>
+                    <div class="bg-gray-700 px-4 py-3 text-center text-xs font-medium text-gray-300 uppercase tracking-wider border-b border-gray-600">
+                        Score M+
+                    </div>
+                    {% for dungeon in dungeons %}
+                        <div class="bg-gray-700 px-2 py-3 text-center text-xs font-medium text-gray-300 uppercase tracking-wider border-b border-gray-600">
+                            <!-- Nom court sur petits écrans -->
+                            <div class="block lg:hidden">
+                                {{ dungeon.shortName }}
+                            </div>
+                            <!-- Nom complet sur grands écrans -->
+                            <div class="hidden lg:block leading-tight">
+                                {{ dungeon.name }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                    
+                    <!-- Lignes de données -->
+                    {% for character in characters %}
+                        <!-- Nom du personnage -->
+                        <div class="px-6 py-4 border-b border-gray-700 hover:bg-gray-750 transition-colors">
+                            <div class="text-sm font-medium text-white">
+                                {{ character.name }}
+                            </div>
+                        </div>
+                        
+                        <!-- Score du personnage -->
+                        <div class="px-4 py-4 text-center border-b border-gray-700 hover:bg-gray-750 transition-colors">
+                            <span class="text-lg font-bold {{ _self.getScoreColor(character.mythicPlusScore) }}">
+                                {{ character.mythicPlusScore }}
+                            </span>
+                        </div>
+                        
+                        <!-- Donjons pour ce personnage -->
+                        {% for dungeon in dungeons %}
+                            <div class="px-2 py-4 text-center border-b border-gray-700 hover:bg-gray-750 transition-colors">
+                                {% set dungeonRun = null %}
+                                {% for characterDungeonRun in character.dungeons %}
+                                    {% if characterDungeonRun.dungeonId == dungeon.id %}
+                                        {% set dungeonRun = characterDungeonRun %}
+                                    {% endif %}
                                 {% endfor %}
-                            </tr>
-                        </thead>
-                        <tbody class="bg-gray-800 divide-y divide-gray-700">
-                            {% for character in characters %}
-                                <tr class="hover:bg-gray-750 transition-colors">
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div>
-                                            <div class="text-sm font-medium text-white">
-                                                {{ character.name }}
-                                            </div>
+                                <div class="space-y-1">
+                                    {% if dungeonRun and dungeonRun.seasonBest %}
+                                        <div class="text-sm font-bold {{ _self.getKeyColor(dungeonRun.seasonBest) }}">
+                                            {{ dungeonRun.seasonBest }}
                                         </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-center">
-                                        <span class="text-lg font-bold {{ _self.getScoreColor(character.mythicPlusScore) }}">
-                                            {{ character.mythicPlusScore }}
-                                        </span>
-                                    </td>
-                                    {% for dungeon in dungeons %}
-                                        <td class="px-3 py-4 whitespace-nowrap text-center">
-                                            {% set dungeonRun = null %}
-                                            {% for characterDungeonRun in character.dungeons %}
-                                                {% if characterDungeonRun.dungeonId == dungeon.id %}
-                                                    {% set dungeonRun = characterDungeonRun %}
-                                                {% endif %}
-                                            {% endfor %}
-                                            <div class="space-y-1">
-                                                {% if dungeonRun and dungeonRun.seasonBest %}
-                                                    <div class="text-sm font-bold {{ _self.getKeyColor(dungeonRun.seasonBest) }}">
-                                                        {{ dungeonRun.seasonBest }}
-                                                    </div>
-                                                {% else %}
-                                                    <div class="text-sm font-bold text-gray-500">
-                                                        -
-                                                    </div>
-                                                {% endif %}
-                                                
-                                                <div class="text-xs border-t border-gray-600 pt-1">
-                                                    {% if dungeonRun and dungeonRun.weeklyBest %}
-                                                        <span class="{{ _self.getKeyColor(dungeonRun.weeklyBest) }}">{{ dungeonRun.weeklyBest }}</span>
-                                                    {% else %}
-                                                        <span class="text-gray-500">-</span>
-                                                    {% endif %}
-                                                </div>
-                                            </div>
-                                        </td>
-                                    {% endfor %}
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+                                    {% else %}
+                                        <div class="text-sm font-bold text-gray-500">
+                                            -
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="text-xs border-t border-gray-600 pt-1">
+                                        {% if dungeonRun and dungeonRun.weeklyBest %}
+                                            <span class="{{ _self.getKeyColor(dungeonRun.weeklyBest) }}">{{ dungeonRun.weeklyBest }}</span>
+                                        {% else %}
+                                            <span class="text-gray-500">-</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                    </div>
                 </div>
             </div>
 

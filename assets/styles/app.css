@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Couleurs spécifiques pour les niveaux de clés et scores selon les spécifications */
+/* Couleurs spï¿½cifiques pour les niveaux de clï¿½s et scores selon les spï¿½cifications */
 .text-wow-white {
     color: #fff;
 }
@@ -21,4 +21,26 @@
 
 .text-wow-orange {
     color: #ff8000;
+}
+
+/* Grid layout pour le tableau des donjons */
+.mythic-grid {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) auto repeat(var(--dungeon-count), minmax(80px, 1fr));
+    gap: 0;
+    min-width: 100%;
+}
+
+@media (max-width: 1023px) {
+    .mythic-grid {
+        grid-template-columns: minmax(100px, 1fr) minmax(70px, auto) repeat(var(--dungeon-count), minmax(50px, 1fr));
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .mythic-grid {
+        grid-template-columns: minmax(80px, 1fr) minmax(60px, auto) repeat(var(--dungeon-count), minmax(40px, 1fr));
+        font-size: 0.7rem;
+    }
 }
