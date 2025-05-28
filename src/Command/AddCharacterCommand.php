@@ -29,11 +29,10 @@ class AddCharacterCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addArgument('name', InputArgument::REQUIRED, 'Nom du personnage')
-            ->addArgument('realm', InputArgument::REQUIRED, 'Serveur du personnage')
+            ->addArgument('name', InputArgument::OPTIONAL, 'Nom du personnage')
+            ->addArgument('realm', InputArgument::OPTIONAL, 'Serveur du personnage')
             ->addOption('region', 'r', InputOption::VALUE_OPTIONAL, 'Région (eu, us, kr, tw)', 'eu')
             ->addOption('class', 'c', InputOption::VALUE_OPTIONAL, 'Classe du personnage (optionnel)')
-            ->addOption('verify', null, InputOption::VALUE_NONE, 'Vérifier l\'existence du personnage via l\'API')
         ;
     }
 
@@ -45,33 +44,46 @@ class AddCharacterCommand extends Command
         $realm = $input->getArgument('realm');
         $region = $input->getOption('region');
         $class = $input->getOption('class');
-        $verify = $input->getOption('verify');
+
+        // Demander le nom si non fourni
+        if (!$name) {
+            $name = $io->ask('Nom du personnage');
+            if (!$name) {
+                $io->error('Le nom du personnage est requis');
+                return Command::FAILURE;
+            }
+        }
+
+        // Demander le serveur si non fourni
+        if (!$realm) {
+            $realm = $io->ask('Serveur du personnage');
+            if (!$realm) {
+                $io->error('Le serveur du personnage est requis');
+                return Command::FAILURE;
+            }
+        }
 
         try {
             $io->title("Ajout du personnage {$name}");
 
-            // Vérification via l'API si demandée
-            if ($verify) {
-                $io->section('Vérification via l\'API Blizzard');
-                $characterData = $this->apiService->getCharacterProfileByName($name, $realm, $region);
-                
-                if (!$characterData) {
-                    $io->error("Personnage {$name}-{$realm} introuvable sur l'API Blizzard");
-                    return Command::FAILURE;
-                }
-
-                $io->success("Personnage trouvé sur l'API !");
-                $io->text("Classe détectée: {$characterData['character_class']['name']}");
-                
-                // Utiliser la classe détectée si pas fournie
-                if (!$class) {
-                    $class = $characterData['character_class']['name'];
-                }
+            // Récupérer les données du personnage via l'API
+            $io->section('Récupération des données via l\'API Blizzard');
+            $characterData = $this->apiService->getCharacterProfileByName($name, $realm, $region);
+            
+            if (!$characterData) {
+                $io->error("Personnage {$name}-{$realm} introuvable sur l'API Blizzard");
+                return Command::FAILURE;
             }
 
-            // Demander la classe si pas fournie et pas vérifiée
-            if (!$class) {
-                $class = $io->ask('Classe du personnage', 'Inconnu');
+            $io->success("Personnage trouvé sur l'API !");
+            
+            // Utiliser la classe récupérée de l'API ou celle fournie en option
+            if (!$class && isset($characterData['character_class']['name'])) {
+                $class = $characterData['character_class']['name'];
+                $io->text("Classe détectée: {$class}");
+            } elseif (!$class) {
+                $class = 'Inconnu';
+                $io->warning('Classe non détectée par l\'API');
             }
 
             // Créer l'objet Character
