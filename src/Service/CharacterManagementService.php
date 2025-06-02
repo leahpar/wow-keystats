@@ -3,13 +3,13 @@
 namespace App\Service;
 
 use App\DTO\Character;
-use App\Service\BlizzardApiService;
+use App\Service\ApiServiceInterface;
 use App\Service\ConfigurationService;
 
 class CharacterManagementService
 {
     public function __construct(
-        private readonly BlizzardApiService $apiService,
+        private readonly ApiServiceInterface $apiService,
         private readonly ConfigurationService $configService
     ) {
     }

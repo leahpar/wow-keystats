@@ -12,7 +12,7 @@ use App\DTO\DungeonRun;
 class DataProcessorService
 {
     public function __construct(
-        private BlizzardApiService $blizzardApiService
+        private ApiServiceInterface $apiService
     ) {
     }
 
@@ -51,12 +51,12 @@ class DataProcessorService
     private function fetchSingleCharacterData(Character $character, array $dungeons, int $seasonId): ?CharacterData
     {
         try {
-            $seasonData = $this->blizzardApiService->getCharacterSeasonData($character, $seasonId);
+            $seasonData = $this->apiService->getCharacterSeasonData($character, $seasonId);
             if ($seasonData === null) {
                 return null;
             }
 
-            $weeklyData = $this->blizzardApiService->getCharacterWeeklyData($character);
+            $weeklyData = $this->apiService->getCharacterWeeklyData($character);
 
             $dungeonRuns = $this->processDungeonData($seasonData, $weeklyData, $dungeons);
 
