@@ -188,9 +188,45 @@
         
         <!-- Footer avec dernière mise à jour -->
         {% if last_update %}
-            <footer class="text-center text-sm text-gray-500 mt-8 pb-4">
-                Dernière mise à jour {{ _self.getTimeAgo(last_update) }}
+            <footer class="text-center text-sm text-gray-500 mt-8 pb-4" id="last-update" data-timestamp="{{ last_update.format('c') }}">
+                Dernière mise à jour : <span id="time-ago">Calcul en cours...</span>
             </footer>
         {% endif %}
     </div>
+
+<script>
+function updateTimeAgo() {
+    const lastUpdateElement = document.getElementById('last-update');
+    if (!lastUpdateElement) return;
+    
+    const timestamp = lastUpdateElement.getAttribute('data-timestamp');
+    if (!timestamp) return;
+    
+    const lastUpdate = new Date(timestamp);
+    const now = new Date();
+    const timeDiff = Math.floor((now - lastUpdate) / 1000);
+    
+    let timeText;
+    if (timeDiff < 60) {
+        timeText = `il y a ${timeDiff} seconde${timeDiff > 1 ? 's' : ''}`;
+    } else if (timeDiff < 3600) {
+        const minutes = Math.floor(timeDiff / 60);
+        timeText = `il y a ${minutes} minute${minutes > 1 ? 's' : ''}`;
+    } else if (timeDiff < 86400) {
+        const hours = Math.floor(timeDiff / 3600);
+        timeText = `il y a ${hours} heure${hours > 1 ? 's' : ''}`;
+    } else {
+        const days = Math.floor(timeDiff / 86400);
+        timeText = `il y a ${days} jour${days > 1 ? 's' : ''}`;
+    }
+    
+    document.getElementById('time-ago').textContent = timeText;
+}
+
+// Mettre à jour immédiatement
+updateTimeAgo();
+
+// Mettre à jour toutes les 30 secondes
+setInterval(updateTimeAgo, 30000);
+</script>
 {% endblock %}
