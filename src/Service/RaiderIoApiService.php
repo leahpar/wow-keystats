@@ -35,7 +35,7 @@ class RaiderIoApiService implements ApiServiceInterface
     {
         try {
             $url = sprintf('%s/characters/profile', self::BASE_URL);
-            $fields = 'mythic_plus_scores_by_season:current,mythic_plus_best_runs';
+            $fields = 'mythic_plus_scores_by_season:current,mythic_plus_best_runs,mythic_plus_highest_level_runs';
             
             $response = $this->makeRequest($url, [
                 'region' => $character->region,
@@ -133,20 +133,36 @@ class RaiderIoApiService implements ApiServiceInterface
         ];
 
         // Récupérer le score de la saison actuelle
-        if (isset($response['mythic_plus_scores_by_season'][0]['scores']['all'])) {
-            $adapted['mythic_rating']['rating'] = $response['mythic_plus_scores_by_season'][0]['scores']['all'];
+        if (isset($response['mythic_plus_scores_by_season'])) {
+            foreach ($response['mythic_plus_scores_by_season'] as $season) {
+                if (isset($season['scores']['all'])) {
+                    $adapted['mythic_rating']['rating'] = $season['scores']['all'];
+                    break; // Prendre le premier (normalement la saison actuelle)
+                }
+            }
         }
 
-        // Adapter les meilleurs runs
+        // Adapter les meilleurs runs (essaie plusieurs sources)
+        $runs = [];
         if (isset($response['mythic_plus_best_runs'])) {
-            foreach ($response['mythic_plus_best_runs'] as $run) {
-                $adapted['best_runs'][] = [
-                    'dungeon' => [
-                        'name' => $run['dungeon'] ?? ''
-                    ],
-                    'keystone_level' => $run['mythic_level'] ?? 0
-                ];
-            }
+            $runs = $response['mythic_plus_best_runs'];
+        } elseif (isset($response['mythic_plus_highest_level_runs'])) {
+            $runs = $response['mythic_plus_highest_level_runs'];
+        } elseif (isset($response['mythic_plus_recent_runs'])) {
+            // En dernier recours, utiliser les runs récents
+            $runs = $response['mythic_plus_recent_runs'];
+        }
+        
+        foreach ($runs as $run) {
+            $englishName = $run['dungeon'] ?? '';
+            $frenchName = $this->translateDungeonName($englishName);
+            
+            $adapted['best_runs'][] = [
+                'dungeon' => [
+                    'name' => $frenchName
+                ],
+                'keystone_level' => $run['mythic_level'] ?? 0
+            ];
         }
 
         return $adapted;
@@ -168,9 +184,12 @@ class RaiderIoApiService implements ApiServiceInterface
         // Adapter les runs récents (équivalent aux runs hebdomadaires)
         if (isset($response['mythic_plus_recent_runs'])) {
             foreach ($response['mythic_plus_recent_runs'] as $run) {
+                $englishName = $run['dungeon'] ?? '';
+                $frenchName = $this->translateDungeonName($englishName);
+                
                 $adapted['current_period']['best_runs'][] = [
                     'dungeon' => [
-                        'name' => $run['dungeon'] ?? ''
+                        'name' => $frenchName
                     ],
                     'keystone_level' => $run['mythic_level'] ?? 0
                 ];
@@ -181,21 +200,53 @@ class RaiderIoApiService implements ApiServiceInterface
     }
 
     /**
-     * Liste statique des donjons de la saison actuelle (TWW S1)
+     * Liste statique des donjons de la saison actuelle (TWW S2)
+     * Basée sur les donjons observés dans l'exemple Raider.IO
      * @return Dungeon[]
      */
     private function getStaticDungeonList(): array
     {
         return [
-            new Dungeon(501, 'The Stonevault', 'SV'),
-            new Dungeon(502, 'The Dawnbreaker', 'DAWN'),
-            new Dungeon(503, 'Ara-Kara, City of Echoes', 'ARAK'),
-            new Dungeon(504, 'City of Threads', 'COT'),
-            new Dungeon(505, 'Mists of Tirna Scithe', 'MOTS'),
-            new Dungeon(506, 'The Necrotic Wake', 'NW'),
-            new Dungeon(507, 'Siege of Boralus', 'SIEGE'),
-            new Dungeon(508, 'Grim Batol', 'GB')
+            // TWW S2 Dungeons observés dans l'exemple
+            new Dungeon(499, 'Priory of the Sacred Flame', 'PSF'),
+            new Dungeon(504, 'Darkflame Cleft', 'DFC'),
+            new Dungeon(382, 'Theater of Pain', 'TOP'),
+            new Dungeon(370, 'Mechagon Workshop', 'WORK'),
+            new Dungeon(247, 'The MOTHERLODE!!', 'ML'),
+            new Dungeon(525, 'Operation: Floodgate', 'FLOOD'),
+            new Dungeon(500, 'The Rookery', 'ROOK'),
+            new Dungeon(506, 'Cinderbrew Meadery', 'BREW'),
         ];
+    }
+
+    /**
+     * Traduit les noms de donjons anglais (Raider.IO) vers français (pour correspondre au fichier dungeons.json)
+     */
+    private function translateDungeonName(string $englishName): string
+    {
+        $translations = [
+            // TWW S2 Dungeons
+            'Priory of the Sacred Flame' => 'Prieuré de la Flamme sacrée',
+            'Darkflame Cleft' => 'Faille de Flamme-Noire',
+            'Theater of Pain' => 'Théâtre de la Souffrance',
+            'Mechagon Workshop' => 'Opération Mécagone - L\'atelier',
+            'The MOTHERLODE!!' => 'Le Filon',
+            'Operation: Floodgate' => 'Opération Vannes ouvertes',
+            'The Rookery' => 'La colonie',
+            'Cinderbrew Meadery' => 'Hydromellerie de Brassecendre',
+            
+            // Autres donjons parfois présents
+            'The Stonevault' => 'La Cavepierre',
+            'The Dawnbreaker' => 'Le Brise-Aube',
+            'Ara-Kara, City of Echoes' => 'Ara-Kara, la cité des Échos',
+            'City of Threads' => 'Cité des Fils',
+            'Mists of Tirna Scithe' => 'Brumes de Tirna Scithe',
+            'The Necrotic Wake' => 'Sillage nécrotique',
+            'Siege of Boralus' => 'Siège de Boralus',
+            'Grim Batol' => 'Grim Batol',
+        ];
+
+        return $translations[$englishName] ?? $englishName;
     }
 
     /**
