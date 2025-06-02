@@ -124,7 +124,7 @@ GET /profile/wow/character/{realmSlug}/{characterName}/mythic-keystone-profile
     "color": {...}
   }
 }
-```
+```[qcm.md](../../__projectStarter/qcm.md)
 
 ### 3. Informations sur les saisons
 Récupère les métadonnées d'une saison Mythique+.

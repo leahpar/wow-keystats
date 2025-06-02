@@ -7,6 +7,7 @@ namespace App\Command;
 use App\Service\MythicPlusUpdaterService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -19,7 +20,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class UpdateMythicPlusDataCommand extends Command
 {
     public function __construct(
-        private MythicPlusUpdaterService $updaterService
+        private MythicPlusUpdaterService $updaterService,
+        private GenerateStaticCommand $generateStaticCommand,
     ) {
         parent::__construct();
     }
@@ -94,6 +96,21 @@ class UpdateMythicPlusDataCommand extends Command
             $io->error('Erreur lors de la mise à jour: ' . $e->getMessage());
             return Command::FAILURE;
         }
+
+        try {
+            // Génération de la version statique après la mise à jour
+            $io->section('Génération de la version statique');
+            $this->generateStaticCommand->run(new ArrayInput([
+                'route' => '/',
+                'filename' => 'index.html'
+            ]), $output);
+            $io->success('Version statique générée avec succès.');
+        }
+        catch (\Exception $e) {
+            $io->error('Erreur lors de la génération de la version statique: ' . $e->getMessage());
+            return Command::FAILURE;
+        }
+
 
         return Command::SUCCESS;
     }
