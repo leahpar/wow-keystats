@@ -23,5 +23,12 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
     
-    # Bind the API interface to Blizzard implementation
-    App\Service\ApiServiceInterface: '@App\Service\BlizzardApiService'
+    # API Provider configuration
+    App\Service\ApiServiceInterface:
+        factory: ['@App\Service\ApiServiceFactory', 'create']
+        
+    App\Service\ApiServiceFactory:
+        arguments:
+            $apiProvider: '%env(API_PROVIDER)%'
+            $blizzardApiService: '@App\Service\BlizzardApiService'
+            $raiderIoApiService: '@App\Service\RaiderIoApiService'
