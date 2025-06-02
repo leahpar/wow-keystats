@@ -44,6 +44,9 @@ class GenerateStaticCommand extends Command
         try {
             // Création d'une requête simulée
             $request = Request::create($route, 'GET');
+            
+            // Désactiver la Symfony Web Debug Toolbar
+            $request->headers->set('X-Requested-With', 'XMLHttpRequest');
 
             // Traitement via le kernel
             $response = $this->kernel->handle($request);
