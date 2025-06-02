@@ -59,10 +59,17 @@ class DataProcessorService
             $weeklyData = $this->apiService->getCharacterWeeklyData($character);
 
             $dungeonRuns = $this->processDungeonData($seasonData, $weeklyData, $dungeons);
+            
+            $mythicPlusScore = (int) ($seasonData['mythic_rating']['rating'] ?? 0);
+            
+            // Filtrer les personnages avec un score de 0
+            if ($mythicPlusScore === 0) {
+                return null;
+            }
 
             return new CharacterData(
                 name: $character->name,
-                mythicPlusScore: (int) ($seasonData['mythic_rating']['rating'] ?? 0),
+                mythicPlusScore: $mythicPlusScore,
                 dungeons: $dungeonRuns,
                 classEn: $character->classEn,
                 class: $character->class
