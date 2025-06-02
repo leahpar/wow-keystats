@@ -20,13 +20,22 @@ class DataProcessorService
      * @param array<Character> $characters
      * @param array<Dungeon> $dungeons
      * @param int $seasonId
+     * @param callable|null $progressCallback
      * @return array<CharacterData>
      */
-    public function fetchCharacterData(array $characters, array $dungeons, int $seasonId): array
+    public function fetchCharacterData(array $characters, array $dungeons, int $seasonId, ?callable $progressCallback = null): array
     {
         $characterDataList = [];
+        $totalCharacters = count($characters);
+        $currentIndex = 0;
 
         foreach ($characters as $character) {
+            $currentIndex++;
+            
+            if ($progressCallback !== null) {
+                $progressCallback($character->name, $currentIndex, $totalCharacters);
+            }
+            
             $characterData = $this->fetchSingleCharacterData($character, $dungeons, $seasonId);
             if ($characterData !== null) {
                 $characterDataList[] = $characterData;

@@ -20,7 +20,7 @@ class MythicPlusUpdaterService
     /**
      * @return array<CharacterData>
      */
-    public function updateAllCharacters(): array
+    public function updateAllCharacters(?callable $progressCallback = null): array
     {
         $characters = $this->configurationService->getCharacters();
         $dungeons = $this->configurationService->getDungeons();
@@ -29,7 +29,8 @@ class MythicPlusUpdaterService
         $characterDataList = $this->dataProcessorService->fetchCharacterData(
             $characters,
             $dungeons,
-            $seasonInfo->id
+            $seasonInfo->id,
+            $progressCallback
         );
 
         $this->saveCharacterData($characterDataList);
@@ -224,6 +225,14 @@ class MythicPlusUpdaterService
         } catch (\Exception $e) {
             return null;
         }
+    }
+
+    /**
+     * @return array<\App\DTO\Character>
+     */
+    public function getConfiguredCharacters(): array
+    {
+        return $this->configurationService->getCharacters();
     }
 
     /**

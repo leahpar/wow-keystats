@@ -12,6 +12,7 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Console\Helper\ProgressBar;
 
 #[AsCommand(
     name: 'app:mythic-plus:update',
@@ -66,7 +67,25 @@ class UpdateMythicPlusDataCommand extends Command
                 ));
                 
             } else {
-                $characterDataList = $this->updaterService->updateAllCharacters();
+                // Récupérer le nombre total de personnages pour la barre de progression
+                $characters = $this->updaterService->getConfiguredCharacters();
+                $totalCharacters = count($characters);
+                
+                $progressBar = new ProgressBar($output, $totalCharacters);
+                $progressBar->setFormat('debug');
+                $progressBar->setMessage('Initialisation...', 'status');
+                $progressBar->start();
+                
+                $characterDataList = $this->updaterService->updateAllCharacters(
+                    function(string $characterName, int $current, int $total) use ($progressBar) {
+                        $progressBar->setMessage(sprintf('Mise à jour de %s (%d/%d)', $characterName, $current, $total), 'status');
+                        $progressBar->setProgress($current - 1);
+                    }
+                );
+                
+                $progressBar->setMessage('Terminé', 'status');
+                $progressBar->finish();
+                $output->writeln('');
                 
                 $io->success(sprintf(
                     'Données mises à jour avec succès pour %d personnage(s)',

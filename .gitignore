@@ -31,3 +31,4 @@ phpstan.neon
 /archive/
 .claude
 .idea
+/public/index.html
