@@ -7,7 +7,7 @@ use App\DTO\Dungeon;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
-class BlizzardApiService
+class BlizzardApiService implements ApiServiceInterface
 {
     public function __construct(
         private readonly HttpClientInterface $httpClient,
