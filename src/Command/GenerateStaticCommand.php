@@ -11,6 +11,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\KernelInterface;
+use Symfony\Component\HttpKernel\TerminableInterface;
 
 #[AsCommand(
     name: 'app:mythic-plus:generate-static',
@@ -55,7 +56,9 @@ class GenerateStaticCommand extends Command
             $htmlContent = $response->getContent();
 
             // Nettoyage éventuel des ressources
-            $this->kernel->terminate($request, $response);
+            if ($this->kernel instanceof TerminableInterface) {
+                $this->kernel->terminate($request, $response);
+            }
 
             // Sauvegarde
             $publicDir = $this->projectDir . '/public';
