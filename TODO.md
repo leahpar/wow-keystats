@@ -99,6 +99,16 @@
   - [X] Ajout des membres dans `var/config.json`
   - [X] Gestion des doublons (vérification par nom + serveur)
 
+## Phase 7 : Autre fournisseur de données
+- [ ] Intégration de l'API Raider.IO
+  - [ ] Création d'une interface `ApiServiceInterface` (indépendante de l'API utilisée)
+  - [ ] Mise à jour `BlizzardApiService` pour implémenter cette interface
+  - [ ] Mise à jour des services existants pour utiliser l'interface
+  - [ ] Création d'un service `RaiderIoApiService` implementant l'interface
+  - [ ] Si nécessaire, adapter les DTOs et autres services
+  - [ ] Configuration du choix de l'API à utiliser (dans le fichier `.env` par exemple)
+
+
 ## Étapes de validation par phase
 
 ### Validation Phase 1

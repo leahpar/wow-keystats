@@ -2,11 +2,15 @@
 
 namespace App\Service;
 
+use Symfony\Component\DependencyInjection\Attribute\Lazy;
+
 class ApiServiceFactory
 {
     public function __construct(
         private readonly string $apiProvider,
+        #[Lazy]
         private readonly BlizzardApiService $blizzardApiService,
+        #[Lazy]
         private readonly RaiderIoApiService $raiderIoApiService
     ) {
     }
@@ -16,7 +20,10 @@ class ApiServiceFactory
         return match (strtolower($this->apiProvider)) {
             'raiderio' => $this->raiderIoApiService,
             'blizzard' => $this->blizzardApiService,
-            default => $this->blizzardApiService, // Fallback par défaut
+            default => throw new \InvalidArgumentException(sprintf(
+                'Unsupported API provider: %s. Supported providers are: "raiderio", "blizzard".',
+                $this->apiProvider
+            )),
         };
     }
 }
