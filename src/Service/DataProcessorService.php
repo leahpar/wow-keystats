@@ -8,11 +8,13 @@ use App\DTO\Character;
 use App\DTO\CharacterData;
 use App\DTO\Dungeon;
 use App\DTO\DungeonRun;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class DataProcessorService
 {
     public function __construct(
         private ApiServiceInterface $apiService,
+        #[Autowire('%env(bool:SHOW_WEEKLY_KEYS)%')]
         private bool $showWeeklyKeys = false
     ) {
     }

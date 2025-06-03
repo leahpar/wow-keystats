@@ -2,11 +2,13 @@
 
 namespace App\Service;
 
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\Lazy;
 
 class ApiServiceFactory
 {
     public function __construct(
+        #[Autowire(env: 'API_PROVIDER')]
         private readonly string $apiProvider,
         #[Lazy]
         private readonly BlizzardApiService $blizzardApiService,

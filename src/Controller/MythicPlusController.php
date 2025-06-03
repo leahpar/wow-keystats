@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Service\ConfigurationService;
 use App\Service\MythicPlusUpdaterService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -15,6 +16,7 @@ class MythicPlusController extends AbstractController
     public function __construct(
         private MythicPlusUpdaterService $updaterService,
         private ConfigurationService $configurationService,
+        #[Autowire('%env(bool:SHOW_WEEKLY_KEYS)%')]
         private bool $showWeeklyKeys = false
     ) {
     }
