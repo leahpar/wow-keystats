@@ -12,7 +12,8 @@ use App\DTO\DungeonRun;
 class DataProcessorService
 {
     public function __construct(
-        private ApiServiceInterface $apiService
+        private ApiServiceInterface $apiService,
+        private bool $showWeeklyKeys = false
     ) {
     }
 
@@ -56,7 +57,7 @@ class DataProcessorService
                 return null;
             }
 
-            $weeklyData = $this->apiService->getCharacterWeeklyData($character);
+            $weeklyData = $this->showWeeklyKeys ? $this->apiService->getCharacterWeeklyData($character) : null;
 
             $dungeonRuns = $this->processDungeonData($seasonData, $weeklyData, $dungeons);
             
@@ -94,18 +95,18 @@ class DataProcessorService
         }
 
         $seasonBests = $seasonData['best_runs'] ?? [];
-        $weeklyBests = $weeklyData['current_period']['best_runs'] ?? [];
+        $weeklyBests = $this->showWeeklyKeys && $weeklyData ? ($weeklyData['current_period']['best_runs'] ?? []) : [];
 
         foreach ($dungeons as $dungeon) {
             $seasonBest = $this->findBestKeyLevel($seasonBests, $dungeon->name);
-            $weeklyBest = $this->findBestKeyLevel($weeklyBests, $dungeon->name);
+            $weeklyBest = $this->showWeeklyKeys ? $this->findBestKeyLevel($weeklyBests, $dungeon->name) : 0;
 
             // Ne stocker que les donjons avec au moins un run valide
             if ($seasonBest > 0 || $weeklyBest > 0) {
                 $dungeonRuns[] = new DungeonRun(
                     dungeonId: $dungeon->id,
                     seasonBest: $seasonBest > 0 ? $seasonBest : null,
-                    weeklyBest: $weeklyBest > 0 ? $weeklyBest : null
+                    weeklyBest: $this->showWeeklyKeys && $weeklyBest > 0 ? $weeklyBest : null
                 );
             }
         }

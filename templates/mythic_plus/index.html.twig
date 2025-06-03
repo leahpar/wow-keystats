@@ -127,12 +127,17 @@
                                     {% endif %}
                                 {% endfor %}
                                 <div class="text-sm">
-                                    {% set weeklyKey = dungeonRun and dungeonRun.weeklyBest ? dungeonRun.weeklyBest : '-' %}
-                                    {% set seasonKey = dungeonRun and dungeonRun.seasonBest ? dungeonRun.seasonBest : '-' %}
-                                    
-                                    <span class="{{ dungeonRun and dungeonRun.weeklyBest ? _self.getKeyColor(dungeonRun.weeklyBest) : 'text-gray-500' }}">{{ weeklyKey }}</span>
-                                    <span class="text-gray-400 mx-1">/</span>
-                                    <span class="{{ dungeonRun and dungeonRun.seasonBest ? _self.getKeyColor(dungeonRun.seasonBest) : 'text-gray-500' }}">{{ seasonKey }}</span>
+                                    {% if show_weekly_keys %}
+                                        {% set weeklyKey = dungeonRun and dungeonRun.weeklyBest ? dungeonRun.weeklyBest : '-' %}
+                                        {% set seasonKey = dungeonRun and dungeonRun.seasonBest ? dungeonRun.seasonBest : '-' %}
+                                        
+                                        <span class="{{ dungeonRun and dungeonRun.weeklyBest ? _self.getKeyColor(dungeonRun.weeklyBest) : 'text-gray-500' }}">{{ weeklyKey }}</span>
+                                        <span class="text-gray-400 mx-1">/</span>
+                                        <span class="{{ dungeonRun and dungeonRun.seasonBest ? _self.getKeyColor(dungeonRun.seasonBest) : 'text-gray-500' }}">{{ seasonKey }}</span>
+                                    {% else %}
+                                        {% set seasonKey = dungeonRun and dungeonRun.seasonBest ? dungeonRun.seasonBest : '-' %}
+                                        <span class="{{ dungeonRun and dungeonRun.seasonBest ? _self.getKeyColor(dungeonRun.seasonBest) : 'text-gray-500' }}">{{ seasonKey }}</span>
+                                    {% endif %}
                                 </div>
                             </div>
                         {% endfor %}

@@ -32,3 +32,11 @@ services:
             $apiProvider: '%env(API_PROVIDER)%'
             $blizzardApiService: '@App\Service\BlizzardApiService'
             $raiderIoApiService: '@App\Service\RaiderIoApiService'
+            
+    App\Service\DataProcessorService:
+        arguments:
+            $showWeeklyKeys: '%env(bool:SHOW_WEEKLY_KEYS)%'
+            
+    App\Controller\MythicPlusController:
+        arguments:
+            $showWeeklyKeys: '%env(bool:SHOW_WEEKLY_KEYS)%'

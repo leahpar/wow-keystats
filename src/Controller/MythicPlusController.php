@@ -14,7 +14,8 @@ class MythicPlusController extends AbstractController
 {
     public function __construct(
         private MythicPlusUpdaterService $updaterService,
-        private ConfigurationService $configurationService
+        private ConfigurationService $configurationService,
+        private bool $showWeeklyKeys = false
     ) {
     }
 
@@ -39,7 +40,8 @@ class MythicPlusController extends AbstractController
                 'dungeons' => $dungeons,
                 'season_info' => $seasonInfo,
                 'last_update' => $lastUpdate,
-                'stats' => $stats
+                'stats' => $stats,
+                'show_weekly_keys' => $this->showWeeklyKeys
             ]);
         } catch (\Exception $e) {
             return $this->render('mythic_plus/error.html.twig', [
@@ -64,7 +66,7 @@ class MythicPlusController extends AbstractController
             foreach ($characterDataList as $characterData) {
                 foreach ($characterData->dungeons as $dungeonRun) {
                     if ($dungeonRun->dungeonId === $dungeon->id && 
-                        ($dungeonRun->seasonBest > 0 || $dungeonRun->weeklyBest > 0)) {
+                        ($dungeonRun->seasonBest > 0 || ($this->showWeeklyKeys && $dungeonRun->weeklyBest > 0))) {
                         $hasKey = true;
                         break 2;
                     }
