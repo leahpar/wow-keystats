@@ -75,8 +75,8 @@ class ConfigurationService
         foreach ($data['dungeons'] as $dungeonData) {
             $dungeons[] = new Dungeon(
                 $dungeonData['id'],
+                $dungeonData['short_name'],
                 $dungeonData['name'],
-                $dungeonData['short_name']
             );
         }
 

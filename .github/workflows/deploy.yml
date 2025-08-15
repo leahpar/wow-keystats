@@ -1,0 +1,26 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [ master ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Deploy to server
+      uses: appleboy/ssh-action@v1.0.3
+      env:
+        APP_ENV: prod
+      with:
+        host: ${{ secrets.DEPLOY_HOST }}
+        username: ${{ secrets.DEPLOY_USER }}
+        key: ${{ secrets.DEPLOY_KEY }}
+        port: ${{ secrets.DEPLOY_PORT }}
+        envs: APP_ENV
+        script: |
+          cd ${{ secrets.DEPLOY_PATH }}
+          git pull origin master
+          composer install --no-dev --optimize-autoloader
+          php bin/console cache:clear --env=prod

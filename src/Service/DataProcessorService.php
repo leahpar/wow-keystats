@@ -100,8 +100,8 @@ class DataProcessorService
         $weeklyBests = $this->showWeeklyKeys && $weeklyData ? ($weeklyData['current_period']['best_runs'] ?? []) : [];
 
         foreach ($dungeons as $dungeon) {
-            $seasonBest = $this->findBestKeyLevel($seasonBests, $dungeon->name);
-            $weeklyBest = $this->showWeeklyKeys ? $this->findBestKeyLevel($weeklyBests, $dungeon->name) : 0;
+            $seasonBest = $this->findBestKeyLevel($seasonBests, $dungeon->shortName);
+            $weeklyBest = $this->showWeeklyKeys ? $this->findBestKeyLevel($weeklyBests, $dungeon->shortName) : 0;
 
             // Ne stocker que les donjons avec au moins un run valide
             if ($seasonBest > 0 || $weeklyBest > 0) {
@@ -118,14 +118,14 @@ class DataProcessorService
 
     /**
      * @param array<array<string, mixed>> $runs
-     * @param string $dungeonName
+     * @param string $dungeonShortName
      */
-    private function findBestKeyLevel(array $runs, string $dungeonName): int
+    private function findBestKeyLevel(array $runs, string $dungeonShortName): int
     {
         $bestLevel = 0;
 
         foreach ($runs as $run) {
-            if (($run['dungeon']['name'] ?? '') === $dungeonName) {
+            if (($run['dungeon']['short_name'] ?? '') === $dungeonShortName) {
                 $level = $run['keystone_level'] ?? 0;
                 if ($level > $bestLevel) {
                     $bestLevel = $level;

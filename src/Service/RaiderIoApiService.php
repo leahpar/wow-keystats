@@ -154,12 +154,12 @@ class RaiderIoApiService implements ApiServiceInterface
         }
         
         foreach ($runs as $run) {
-            $englishName = $run['dungeon'] ?? '';
-            $frenchName = $this->translateDungeonName($englishName);
-            
+            $frenchName = $this->translateDungeonName($run['short_name']??'nc');
+
             $adapted['best_runs'][] = [
                 'dungeon' => [
-                    'name' => $frenchName
+                    'name' => $frenchName,
+                    'short_name' => $run['short_name'] ?? ''
                 ],
                 'keystone_level' => $run['mythic_level'] ?? 0
             ];
@@ -207,46 +207,34 @@ class RaiderIoApiService implements ApiServiceInterface
     private function getStaticDungeonList(): array
     {
         return [
-            // TWW S2 Dungeons observés dans l'exemple
-            new Dungeon(499, 'Priory of the Sacred Flame', 'PSF'),
-            new Dungeon(504, 'Darkflame Cleft', 'DFC'),
-            new Dungeon(382, 'Theater of Pain', 'TOP'),
-            new Dungeon(370, 'Mechagon Workshop', 'WORK'),
-            new Dungeon(247, 'The MOTHERLODE!!', 'ML'),
-            new Dungeon(525, 'Operation: Floodgate', 'FLOOD'),
-            new Dungeon(500, 'The Rookery', 'ROOK'),
-            new Dungeon(506, 'Cinderbrew Meadery', 'BREW'),
+            // TWW S3 Dungeons observés dans l'exemple
+            new Dungeon(1000, 'PSF',   'Priory of the Sacred Flame'),
+            new Dungeon(1001, 'DAWN',  'The Dawnbreaker'),
+            new Dungeon(1005, 'FLOOD', 'Operation: Floodgate'),
+            new Dungeon(1002, 'ARAK',  'Ara-Kara, City of Echoes'),
+            new Dungeon(1003, 'STRT',  'Tazavesh: Streets of Wonder'),
+            new Dungeon(1004, 'HOA',   'Halls of Atonement'),
+            new Dungeon(1006, 'EDA',   'Eco-Dome Al\'dani'),
+            new Dungeon(1007, 'GMBT',  'Tazavesh: So\'leah\'s Gambit'),
         ];
     }
 
     /**
      * Traduit les noms de donjons anglais (Raider.IO) vers français (pour correspondre au fichier dungeons.json)
      */
-    private function translateDungeonName(string $englishName): string
+    private function translateDungeonName(string $dungeonShortName): string
     {
         $translations = [
-            // TWW S2 Dungeons
-            'Priory of the Sacred Flame' => 'Prieuré de la Flamme sacrée',
-            'Darkflame Cleft' => 'Faille de Flamme-Noire',
-            'Theater of Pain' => 'Théâtre de la Souffrance',
-            'Mechagon Workshop' => 'Opération Mécagone - L\'atelier',
-            'The MOTHERLODE!!' => 'Le Filon',
-            'Operation: Floodgate' => 'Opération Vannes ouvertes',
-            'The Rookery' => 'La colonie',
-            'Cinderbrew Meadery' => 'Hydromellerie de Brassecendre',
-            
-            // Autres donjons parfois présents
-            'The Stonevault' => 'La Cavepierre',
-            'The Dawnbreaker' => 'Le Brise-Aube',
-            'Ara-Kara, City of Echoes' => 'Ara-Kara, la cité des Échos',
-            'City of Threads' => 'Cité des Fils',
-            'Mists of Tirna Scithe' => 'Brumes de Tirna Scithe',
-            'The Necrotic Wake' => 'Sillage nécrotique',
-            'Siege of Boralus' => 'Siège de Boralus',
-            'Grim Batol' => 'Grim Batol',
+            'PSF' => 'Prieuré de la Flamme sacrée',
+            'DAWN' => 'Le Brise-Aube ',
+            'FLOOD' => 'Opération Vannes ouvertes',
+            'ARAK' => 'Ara-Kara, la cité des Échos ',
+            'STRT' => 'Tazavesh - les rues des merveilles',
+            'HOA' => 'Salles de l\'Expiation',
+            'EDA' => 'Écodôme Al\'dani',
+            'GMBT' => 'Tazavesh - Stratagème de So\'leah',
         ];
-
-        return $translations[$englishName] ?? $englishName;
+        return $translations[$dungeonShortName] ?? $dungeonShortName;
     }
 
     /**

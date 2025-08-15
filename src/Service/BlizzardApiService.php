@@ -187,8 +187,8 @@ class BlizzardApiService implements ApiServiceInterface
             if ($dungeonName) {
                 $dungeons[] = new Dungeon(
                     $dungeonId,
+                    $this->generateShortName($dungeonName),
                     $dungeonName,
-                    $this->generateShortName($dungeonName)
                 );
             }
         }
@@ -233,8 +233,8 @@ class BlizzardApiService implements ApiServiceInterface
             if (isset($dungeonData['name'])) {
                 $dungeons[] = new Dungeon(
                     $dungeonId,
+                    $this->generateShortName($dungeonData['name']),
                     $dungeonData['name'],
-                    $this->generateShortName($dungeonData['name'])
                 );
             }
         }

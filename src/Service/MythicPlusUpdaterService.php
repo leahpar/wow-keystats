@@ -10,10 +10,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 class MythicPlusUpdaterService
 {
     public function __construct(
-        private ConfigurationService $configurationService,
-        private DataProcessorService $dataProcessorService,
+        private readonly ConfigurationService $configurationService,
+        private readonly DataProcessorService $dataProcessorService,
         #[Autowire('%kernel.project_dir%')]
-        private string $projectDir
+        private readonly string $projectDir
     ) {
     }
 
