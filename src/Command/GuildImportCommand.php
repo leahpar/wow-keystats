@@ -46,7 +46,7 @@ class GuildImportCommand extends Command
 
         // Demander le nom de la guilde si non fourni
         if (!$guildName) {
-            $guildName = $io->ask('Nom de la guilde');
+            $guildName = $io->ask('Nom de la guilde', 'Renouveau');
             if (!$guildName) {
                 $io->error('Le nom de la guilde est requis');
                 return Command::FAILURE;
@@ -55,7 +55,7 @@ class GuildImportCommand extends Command
 
         // Demander le serveur si non fourni
         if (!$realm) {
-            $realm = $io->ask('Serveur de la guilde');
+            $realm = $io->ask('Serveur de la guilde', 'Varimathras');
             if (!$realm) {
                 $io->error('Le serveur de la guilde est requis');
                 return Command::FAILURE;

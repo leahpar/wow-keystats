@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Service\ApiServiceInterface;
+use App\Service\BlizzardApiService;
 use App\Service\ConfigurationService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -17,7 +18,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class DungeonsCommand extends Command
 {
     public function __construct(
-        private readonly ApiServiceInterface $apiService,
+        private readonly BlizzardApiService $apiService,
         private readonly ConfigurationService $configService
     ) {
         parent::__construct();

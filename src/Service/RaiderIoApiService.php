@@ -264,4 +264,9 @@ class RaiderIoApiService implements ApiServiceInterface
 
         return $response->toArray();
     }
+
+    public function getProviderName(): string
+    {
+        return 'raiderio';
+    }
 }

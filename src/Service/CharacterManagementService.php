@@ -8,10 +8,19 @@ use App\Service\ConfigurationService;
 
 class CharacterManagementService
 {
+    private readonly ApiServiceInterface $blizzardApiService;
+
     public function __construct(
         private readonly ApiServiceInterface $apiService,
-        private readonly ConfigurationService $configService
+        private readonly ConfigurationService $configService,
+        ApiServiceFactory $apiServiceFactory,
     ) {
+        if ($this->apiService->getProviderName() === 'blizzard') {
+            $this->blizzardApiService = $this->apiService;
+        }
+        else {
+            $this->blizzardApiService = $apiServiceFactory->create('blizzard');
+        }
     }
 
     /**
@@ -48,6 +57,9 @@ class CharacterManagementService
         }
         
         // Récupérer la classe en anglais depuis l'API
+        if (isset($characterData['class'])) {
+            $classEn = strtolower($characterData['class']);
+        }
         if (isset($characterData['character_class']['key']['href'])) {
             // Extraire l'identifiant de classe depuis l'URL
             $classUrl = $characterData['character_class']['key']['href'];
@@ -108,8 +120,9 @@ class CharacterManagementService
     public function getGuildMembers(string $guildName, string $realm, string $region = 'eu'): array
     {
         try {
-            $guildData = $this->apiService->getGuildRoster($guildName, $realm, $region);
-            
+            // NB: appel explicite à l'API Blizzard (endpoint non disponible dans Raider.IO)
+            $guildData = $this->blizzardApiService->getGuildRoster($guildName, $realm, $region);
+
             if (!$guildData || !isset($guildData['members'])) {
                 return [
                     'success' => false,

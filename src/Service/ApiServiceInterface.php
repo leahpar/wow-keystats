@@ -7,6 +7,8 @@ use App\DTO\Dungeon;
 
 interface ApiServiceInterface
 {
+    public function getProviderName(): string;
+
     /**
      * @return array<string, mixed>|null
      */

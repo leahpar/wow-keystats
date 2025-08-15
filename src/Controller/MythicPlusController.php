@@ -14,10 +14,10 @@ use Symfony\Component\Routing\Attribute\Route;
 class MythicPlusController extends AbstractController
 {
     public function __construct(
-        private MythicPlusUpdaterService $updaterService,
-        private ConfigurationService $configurationService,
+        private readonly MythicPlusUpdaterService $updaterService,
+        private readonly ConfigurationService     $configurationService,
         #[Autowire('%env(bool:SHOW_WEEKLY_KEYS)%')]
-        private bool $showWeeklyKeys = false
+        private readonly bool $showWeeklyKeys = false
     ) {
     }
 

@@ -17,9 +17,9 @@ class ApiServiceFactory
     ) {
     }
 
-    public function create(): ApiServiceInterface
+    public function create(?string $apiProvider = null): ApiServiceInterface
     {
-        return match (strtolower($this->apiProvider)) {
+        return match (strtolower($apiProvider ?? $this->apiProvider)) {
             'raiderio' => $this->raiderIoApiService,
             'blizzard' => $this->blizzardApiService,
             default => throw new \InvalidArgumentException(sprintf(
